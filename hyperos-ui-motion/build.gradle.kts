@@ -1,0 +1,67 @@
+plugins {
+    id("com.android.library")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("maven-publish")
+}
+
+android {
+    namespace = "dev.hyperkit.motion"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    defaultConfig {
+        minSdk = 26
+        consumerProguardFiles("consumer-rules.pro")
+    }
+    buildFeatures {
+        compose = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
+}
+
+val miuixVersion = "0.9.5-rc06"
+
+dependencies {
+    api("androidx.compose.foundation:foundation:1.13.0")
+    api("top.yukonga.miuix.kmp:miuix-ui:$miuixVersion")
+    api("top.yukonga.miuix.kmp:miuix-icons-symbol:$miuixVersion")
+    api("top.yukonga.miuix.kmp:miuix-nav:$miuixVersion")
+
+    testImplementation("junit:junit:4.13.2")
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            create<MavenPublication>("release") {
+                from(components["release"])
+                groupId = project.group.toString()
+                pom {
+                    url.set("https://github.com/FreeTeaspoon/HyperKit")
+                    licenses {
+                        license {
+                            name.set("Apache License, Version 2.0")
+                            url.set("https://www.apache.org/licenses/LICENSE-2.0")
+                        }
+                    }
+                }
+                artifactId = project.name
+                version = project.version.toString()
+            }
+        }
+        repositories {
+            maven {
+                name = "localRelease"
+                url = rootProject.layout.projectDirectory.dir("artifacts/release/maven").asFile.toURI()
+            }
+        }
+    }
+}
