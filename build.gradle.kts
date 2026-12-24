@@ -1,5 +1,6 @@
 plugins {
     id("com.android.library") version "9.5.1" apply false
+    id("com.android.application") version "9.5.1" apply false
     id("com.android.lint") version "9.5.1" apply false
     id("org.jetbrains.kotlin.jvm") version "2.4.21" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
@@ -7,7 +8,7 @@ plugins {
 
 allprojects {
     group = "dev.hyperkit"
-    version = "2.1.0"
+    version = "2.2.0"
 }
 
 // A source archive should be independent of empty package directories left by local refactors.

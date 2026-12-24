@@ -2,38 +2,91 @@
 
 HyperKit provides reusable dialogs, sheets, top bars, motion and layout tests for
 Android apps built with Jetpack Compose and [Miuix](https://github.com/compose-miuix-ui/miuix).
-Version 2.1.0 uses Miuix 0.9.5-rc06 and Compose 1.13.0.
+Version 2.2.0 uses Miuix 0.9.5-rc06 and Compose 1.13.0.
 
 ## Add HyperKit to an app
 
-From this checkout, run the installer against an Android project that uses
-Kotlin Gradle scripts.
+For a standard Android Compose app with a single `app` module and Kotlin Gradle
+scripts, preview the changes and then apply them from a stable release checkout.
+Published Miuix Blur 0.9.5-rc06 requires Android 13 (API 33) or newer.
 
 ```sh
-python3 scripts/install.py /path/to/android-app
+python3 scripts/sync.py /path/to/android-app --screens
+python3 scripts/sync.py /path/to/android-app --screens --apply
 ```
 
-The installer verifies the packaged release and registers a local Maven
-repository in `settings.gradle.kts`. Commit the generated `ui-packages/`
-directory with your app so contributors and CI can build independently.
-Add the dependencies you need to the app module.
+Omit `--screens` for a core-only integration. The command verifies the package,
+preserves existing optional dependencies, updates supported Gradle version pins
+and SHA-256 verification entries, and bundles the notices and Maven artifacts.
+The installer declines unknown pins, modified local packages and downgrades.
+Review the changes and commit the generated `ui-packages/` with the app.
+Versions stay pinned until the next explicit synchronization.
+
+For custom layouts, use `scripts/install.py` to copy the release and register
+the repository, then align Gradle and any dependency verification metadata.
+An example with all the optional libraries follows.
 
 ```kotlin
 dependencies {
-    implementation("dev.hyperkit:hyperos-ui-core:2.1.0")
-    androidTestImplementation("dev.hyperkit:hyperos-ui-test:2.1.0")
+    implementation("dev.hyperkit:hyperos-ui-core:2.2.0")
+    implementation("dev.hyperkit:hyperos-ui-screens:2.2.0")
+    implementation("dev.hyperkit:hyperos-ui-mod:2.2.0")
+    androidTestImplementation("dev.hyperkit:hyperos-ui-test:2.2.0")
 }
 ```
 
-The installer replaces the packaged HyperKit version. Update the matching
-Gradle versions and dependency verification hashes when upgrading.
+## Screens and demo
+
+Run `./gradlew :demo:assembleDebug` or open the demo module in Android Studio.
+The [catalog](demo/src/main/kotlin/dev/hyperkit/demo/MainActivity.kt) exercises
+the components with local sample data. It never requests real permissions.
+
+- Use `HyperTextInputDialog` from core for a single editable field. Supply
+  localized labels, optional filtering, sync and suspending validation, and a
+  host callback for saving. Set a stable session key when editing records.
+  Keep a Miuix Scaffold around overlays and use `adjustResize`.
+- Import `dev.hyperkit.screens.*` for the optional screens. `HyperTheme` and
+  `HyperAppearanceScreen` share an immutable `HyperAppearance`. Use the app's
+  existing preference store or load `HyperAppearanceStore.read()` once and
+  persist changes with `write()`. Text scaling preserves Android font scale.
+  Supply translated `HyperAppearanceLabels` for localized UI.
+- `HyperNavigation` uses stable destination IDs, a bottom bar on compact
+  screens and a rail from 600 dp. Reserve the supplied clearance below lists.
+  Record only the scrolling content for top bars. Never sample a backdrop
+  inside the layer being recorded.
+- `HyperAboutScreen` accepts custom artwork, a mark, version, links and extra
+  content. The header follows the measured hero during scrolling.
+- `HyperOnboarding` presents setup steps and optional secondary actions.
+  The app owns permission contracts, Back handling and completion state.
+  Use `HyperWorkflowActions` for a floating primary action with an optional
+  secondary choice. Place it outside its page capture.
+- `HyperSettingsSearch` matches titles, sections and aliases. Navigate to the
+  selected setting, pass its current list index to `rememberHyperSettingHighlight`
+  and apply `Modifier.hyperSettingHighlight` to the matching row.
+
+## Tests
+
+Run `python3 scripts/test_sync.py` after packing. Run the demo's Android tests
+on an isolated API 35 emulator with the default Android fonts and English locale.
+`./gradlew :demo:connectedDebugAndroidTest` runs interaction and screenshot
+checks when only that emulator is connected. The controls use fixed density,
+light and dark palettes, and two font scales. A change above 12 levels per
+channel on more than 0.5% of pixels fails the comparison. Other API levels
+still run the layout and behavior assertions.
+
+To update references intentionally, run the tests with
+`-Pandroid.testInstrumentationRunnerArguments.recordGoldens=true`. Review
+`files/controls-Light.png` and `files/controls-Dark.png` in the debug app's
+private storage, copy accepted images to `demo/src/androidTest/assets/` and
+rerun without the flag. Never regenerate references during comparisons.
 
 ## Modules
 
 | Module | Artifact | Purpose |
 | --- | --- | --- |
 | `:hyperos-ui-motion` | `dev.hyperkit:hyperos-ui-motion` | `LocalHyperBlurEnabled`, `BlurMotionText`, `WithoutTextMotion`, `PreferenceExpansion`, `RevealList` / `rememberRevealList` (required `ready`), `HyperDisclosureChevron`, `HyperNavTransition` |
-| `:hyperos-ui-core` | `dev.hyperkit:hyperos-ui-core` | `HyperTopBar` (8 dp action spacing), `HyperDialog` / `HyperItemDialog`, `HyperBottomSheet` / `HyperItemBottomSheet` (safe header capping + progressive blur), `HyperSearchOverlay`, `HyperSubmitButton`, `HyperDateStrip`, `HyperLoadingState` / `HyperEmptyState` / `HyperErrorState`, `HyperMemoryCache`, `HyperImageCache` + bundled `lint.jar` |
+| `:hyperos-ui-core` | `dev.hyperkit:hyperos-ui-core` | `HyperTextInputDialog`, `HyperTopBar` (8 dp action spacing), `HyperDialog` / `HyperItemDialog`, `HyperBottomSheet` / `HyperItemBottomSheet` (safe header capping + progressive blur), `HyperSearchOverlay`, `HyperSubmitButton`, `HyperDateStrip`, `HyperLoadingState` / `HyperEmptyState` / `HyperErrorState`, `HyperMemoryCache`, `HyperImageCache` + bundled `lint.jar` |
+| `:hyperos-ui-screens` | `dev.hyperkit:hyperos-ui-screens` | Optional appearance, theme, navigation, search, workflow buttons, onboarding and About |
 | `:hyperos-ui-mod` | `dev.hyperkit:hyperos-ui-mod` | Optional `HyperModuleStatusCard` for LSPosed/Xposed settings apps |
 | `:hyperos-ui-lint` | bundled via `lintPublish` | Custom Android Lint checks (`HyperRawOverlayUsage`, `HyperDisabledColorOverride`, `HyperPrefsInComposition`, `HyperMissingAdjustResize`, `HyperMiddleDotCopy`) |
 | `:hyperos-ui-test` | `dev.hyperkit:hyperos-ui-test` | Compose UI layout assertions (`assertNoOverlapWith`, `assertHorizontalRowSpaced`) |
