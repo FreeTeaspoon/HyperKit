@@ -2,7 +2,7 @@
 
 HyperKit provides reusable dialogs, sheets, top bars, motion and layout tests for
 Android apps built with Jetpack Compose and [Miuix](https://github.com/compose-miuix-ui/miuix).
-Version 2.0.0 uses Miuix 0.9.5-rc06 and Compose 1.13.0.
+Version 2.1.0 uses Miuix 0.9.5-rc06 and Compose 1.13.0.
 
 ## Add HyperKit to an app
 
@@ -20,8 +20,8 @@ Add the dependencies you need to the app module.
 
 ```kotlin
 dependencies {
-    implementation("dev.hyperkit:hyperos-ui-core:2.0.0")
-    androidTestImplementation("dev.hyperkit:hyperos-ui-test:2.0.0")
+    implementation("dev.hyperkit:hyperos-ui-core:2.1.0")
+    androidTestImplementation("dev.hyperkit:hyperos-ui-test:2.1.0")
 }
 ```
 
@@ -53,6 +53,51 @@ Hosts that already resolve text styles can use
 `BlurMotionText(text, modifier, textAlign, render)` to animate their original
 renderer. Pass a direct label renderer such as Compose BasicText to avoid
 re-entering a host text interceptor.
+
+## Animate in-place changes
+
+The motion APIs are included with `hyperos-ui-core`. Choose the smallest layout
+that owns the changing space. Use `PreferenceValueExpansion(value)` for an
+optional row and `InlineMetadata(value)` for one horizontal slot. Pass null to
+collapse it and include conditional padding inside the content. Use
+`MutationContent(state, contentKey = { ... })` when switching layouts and
+`MutationVisibility` for a short fade with optional vertical resizing.
+
+Use `HyperMetadataRow` to coordinate two optional slots. It handles the first
+arrival and last departure together, keeps populated slots mounted and
+animates the gap. The trailing slot measures first. `HyperChipRow` handles
+keyed chips and overflow. Supply the labels and controls from the app.
+
+```kotlin
+@Composable
+fun Summary(labels: List<String>, date: String?) {
+    HyperMetadataRow(
+        leading = labels.takeIf { it.isNotEmpty() },
+        trailing = date,
+        topPadding = 6.dp,
+        leadingContent = { items, hasDate ->
+            HyperChipRow(
+                items = items,
+                limit = if (hasDate) 1 else 2,
+                keyOf = { it }, // Labels in this example are unique and stable.
+                overflow = { count -> Text("+$count") },
+                chip = { label -> Text(label, maxLines = 1) },
+            )
+        },
+        trailingContent = { text -> Text(text, maxLines = 1) },
+    )
+}
+```
+
+Gate clicks on current state while departing content is still drawn. Apply
+privacy changes immediately. Check the position of the next row halfway
+through opening, closing and reversing the transition with blur on and off.
+
+For lazy lists, pass a keyed `rememberRevealList` to
+`LazyListScope.revealingPreferenceGroup` with the parent list state and a
+unique group name. Pass `reorder = rememberRowReorder(keys)` for sortable
+groups, computing it in composition before building the lazy list. Insertions
+and removals already move the rows below them through the reveal.
 
 ## Build, test, and pack a release
 

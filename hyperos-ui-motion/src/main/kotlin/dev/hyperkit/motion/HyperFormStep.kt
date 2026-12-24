@@ -37,11 +37,14 @@ fun <T> HyperFormStep(
         label = "HyperFormStep",
     ) { stage ->
         val active = stage == step
-        val guard = if (active) Modifier else Modifier.clearAndSetSemantics {}.pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-            }
-        }
-        Column(guard) { content(stage, active) }
+        Column(Modifier.activeDuringTransition(active)) { content(stage, active) }
     }
 }
+
+/** An outgoing snapshot remains drawable but cannot receive input or be announced twice. */
+internal fun Modifier.activeDuringTransition(active: Boolean): Modifier =
+    if (active) this else clearAndSetSemantics {}.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+        }
+    }

@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 RELEASE_DIR = ROOT / "artifacts" / "release"
 MAVEN_DIR = RELEASE_DIR / "maven"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 MODULES = [
     "hyperos-ui-motion",
     "hyperos-ui-core",

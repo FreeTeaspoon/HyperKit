@@ -224,8 +224,8 @@ enum class HyperPageStateKind {
     Content,
 }
 
-const val HyperPageStateFadeInMillis = 150
-const val HyperPageStateFadeOutMillis = 120
+const val HyperPageStateFadeInMillis = dev.hyperkit.motion.MutationEnterMillis
+const val HyperPageStateFadeOutMillis = dev.hyperkit.motion.MutationExitMillis
 
 fun hyperPageStateTransition(): ContentTransform = ContentTransform(
     targetContentEnter = fadeIn(tween(HyperPageStateFadeInMillis)),
