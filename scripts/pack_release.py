@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build release Maven repository and SHA-256 manifest under artifacts/release/."""
+"""Build the Maven repository and SHA-256 manifest. Isolate prereleases from app installs."""
 import hashlib
 import json
 from pathlib import Path
@@ -8,9 +8,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-RELEASE_DIR = ROOT / "artifacts" / "release"
+VERSION = "2.3.0-rc.1"
+RELEASE_DIR = ROOT / ("build/preview" if "-" in VERSION else "artifacts/release")
 MAVEN_DIR = RELEASE_DIR / "maven"
-VERSION = "2.2.0"
 MODULES = [
     "hyperos-ui-motion",
     "hyperos-ui-core",
@@ -48,7 +48,7 @@ def main() -> int:
     if fleet_build.exists():
         build = subprocess.Popen([
             str(fleet_build), "auto", "--quiet", "--project", str(ROOT),
-            "--artifact", "artifacts/release/maven/**/*", "--", "./gradlew", *tasks,
+            "--artifact", f"{MAVEN_DIR.relative_to(ROOT)}/**/*", "--", "./gradlew", *tasks,
         ], cwd=ROOT, stdout=subprocess.PIPE, text=True)
         output = None
         for line in build.stdout:

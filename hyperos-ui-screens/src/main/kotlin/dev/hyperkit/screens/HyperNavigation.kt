@@ -1,15 +1,12 @@
 package dev.hyperkit.screens
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -20,11 +17,16 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
+import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import top.yukonga.miuix.kmp.utils.pagerGestureOverride
+import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 data class HyperDestination(val id: String, val item: GlassNavigationItem)
 
-/** Stable IDs preserve each tab's saveable state through reordering and window changes.
- * Use [bottomClearance] in the scrolling content's bottom padding.
+/** Controlled primary tabs. Apply the selected ID synchronously in [onSelect].
+ * A swipe owns the indicator until it settles. A tap targets a destination immediately.
+ * Keep the bar outside the pager. Include bottomClearance in each scroll container.
  */
 @Composable
 fun HyperNavigation(
@@ -35,12 +37,43 @@ fun HyperNavigation(
     railBreakpoint: Dp = 600.dp,
     content: @Composable (id: String, bottomClearance: Dp) -> Unit,
 ) {
-    val index = destinations.indexOfFirst { it.id == selected }
-    require(index >= 0 && destinations.distinctBy { it.id }.size == destinations.size)
-    val state = rememberSaveableStateHolder()
+    val ids = destinations.map { it.id }
+    val index = ids.indexOf(selected)
+    require(index >= 0 && ids.distinct().size == ids.size)
     val items = destinations.map { it.item }
+    val pager = rememberPagerState(initialPage = index) { ids.size }
+    val fling = PagerDefaults.flingBehavior(pager, snapAnimationSpec = PagerNavigationSpringSpec)
+    val notify by rememberUpdatedState(onSelect)
+    var retarget by remember { mutableIntStateOf(0) }
+    var previousIds by remember { mutableStateOf(ids) }
+    // Each request owns its completion flag. Cancelling a spring may briefly expose
+    // its intermediate page, which must never replace a newer selection.
+    var navigating by remember(selected, ids, retarget) { mutableStateOf(true) }
+    LaunchedEffect(selected, ids, retarget) {
+        try {
+            if (ids != previousIds) {
+                previousIds = ids
+                pager.scrollToPage(index)
+            } else if (pager.currentPage != index || pager.currentPageOffsetFraction != 0f || pager.isScrollInProgress) {
+                pager.springAnimateToPage(index)
+            }
+        } finally {
+            navigating = false
+        }
+    }
+    LaunchedEffect(pager, selected, ids, retarget) {
+        // Accessibility and non-touch paging can settle without a drag callback.
+        snapshotFlow { if (navigating || pager.isScrollInProgress) null else pager.settledPage }
+            .collect { page ->
+                if (page != null && page in ids.indices && page != index) notify(ids[page])
+            }
+    }
+    val active = if (navigating) index else pager.currentPage.coerceIn(ids.indices)
     val select: (Int) -> Unit = { target ->
-        destinations.getOrNull(target)?.id?.takeIf { it != selected }?.let(onSelect)
+        if (target in ids.indices) {
+            if (target != index) notify(ids[target])
+            else if (!navigating && pager.isScrollInProgress) retarget++
+        }
     }
     val page = if (LocalHyperBlurEnabled.current) rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface) else null
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
@@ -48,33 +81,30 @@ fun HyperNavigation(
         val density = LocalDensity.current
         var barHeight by remember(density, wide) { mutableStateOf(GlassNavigationBarDefaults.Height + 32.dp) }
         val rail = GlassNavigationRailDefaults.ExpandedWidth + GlassNavigationRailDefaults.Margin * 2
-        // This capture belongs exclusively to the sibling navigation surface.
-        // A descendant sampling its own parent would create a RenderNode cycle.
-        AnimatedContent(
-            targetState = selected,
+        HorizontalPager(
+            state = pager,
+            key = { ids[it] },
             modifier = Modifier.fillMaxSize().then(if (page == null) Modifier else Modifier.layerBackdrop(page))
-                .padding(start = if (wide) rail else 0.dp),
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "HyperKit tab",
-        ) { id ->
-            val active = id == selected
-            val guard = if (active) Modifier else Modifier.clearAndSetSemantics {}.pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-                }
-            }
-            if (destinations.any { it.id == id }) Box(guard.fillMaxSize()) {
-                state.SaveableStateProvider(id) { content(id, if (wide) 0.dp else barHeight) }
-            }
+                .padding(start = if (wide) rail else 0.dp)
+                .pagerGestureOverride(pager, fling),
+            userScrollEnabled = false,
+            pageNestedScrollConnection = PagerGestureNestedScrollConnection,
+            flingBehavior = fling,
+            verticalAlignment = Alignment.Top,
+            beyondViewportPageCount = minOf(2, ids.lastIndex),
+            overscrollEffect = null,
+        ) { position ->
+            val guard = if (position == active) Modifier else Modifier.clearAndSetSemantics {}
+            Box(guard.fillMaxSize()) { content(ids[position], if (wide) 0.dp else barHeight) }
         }
         if (wide) {
-            GlassNavigationRail(items, index, select, page, showToggle = false)
+            GlassNavigationRail(items, active, select, page, showToggle = false)
         } else {
             GlassNavigationBar(
-                items, index, select, page,
+                items, active, select, page,
                 modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp)
                     .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 24.dp),
             )
         }
     }

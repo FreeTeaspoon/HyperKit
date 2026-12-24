@@ -1,5 +1,6 @@
 package dev.hyperkit.ui
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
@@ -109,30 +112,43 @@ fun HyperDialog(
         cachedSummary = summary
     }
     if (!mounted) return
-    GlassDialog(
-        show = show,
-        onDismissRequest = onDismissRequest,
-        backdrop = backdrop,
-        modifier = modifier,
-        renderInRootScaffold = renderInRootScaffold,
-        title = cachedTitle,
-        summary = cachedSummary,
-        onDismissFinished = {
-            onDismissFinished?.invoke()
-            if (!show) {
-                mounted = false
-                cachedTitle = null
-                cachedSummary = null
+    var focused by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    // Published RC06 hides the keyboard based only on the window inset. That inset
+    // can still be zero on a fast close or belong to a different editor. Handle
+    // dismissal in the popup, preserving the original controller for its fields.
+    CompositionLocalProvider(LocalSoftwareKeyboardController provides null) {
+        GlassDialog(
+            show = show,
+            onDismissRequest = onDismissRequest,
+            backdrop = backdrop ?: LocalHyperOverlayBackdrop.current.takeIf { renderInRootScaffold },
+            modifier = modifier.onFocusChanged { focused = it.hasFocus }.focusGroup(),
+            renderInRootScaffold = renderInRootScaffold,
+            title = cachedTitle,
+            summary = cachedSummary,
+            onDismissFinished = {
+                if (!show) {
+                    mounted = false
+                    cachedTitle = null
+                    cachedSummary = null
+                    onDismissFinished?.invoke()
+                }
+            },
+        ) {
+            CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
+                LaunchedEffect(show) {
+                    if (!show && focused) keyboard?.hide()
+                }
+                content()
             }
-        },
-        content = content,
-    )
+        }
+    }
 }
 
 /**
  * Attach the result to the first editable field inside [HyperDialog].
  * Reopening during dismissal must request the keyboard even if focus never left.
- * Miuix owns keyboard dismissal. Clearing focus here can reset the keyboard layout.
+ * The dialog owns keyboard dismissal. Clearing focus here can reset the keyboard layout.
  */
 @Composable
 fun rememberHyperDialogFocusRequester(show: Boolean): FocusRequester {
@@ -261,7 +277,9 @@ fun HyperSheetLayout(
     enableWindowDim: Boolean = true,
     renderInRootScaffold: Boolean = true,
     material: GlassMaterial = GlassBottomSheetDefaults.material(),
-    containerColor: Color = if (backdrop != null && isRuntimeShaderSupported()) {
+    containerColor: Color = if (
+        (backdrop != null || (renderInRootScaffold && LocalHyperOverlayBackdrop.current != null)) && isRuntimeShaderSupported()
+    ) {
         MiuixTheme.colorScheme.background
     } else {
         GlassBottomSheetDefaults.containerColor()
@@ -278,7 +296,9 @@ fun HyperSheetLayout(
     if (!mounted) return
     GlassBottomSheet(
         show = show, onDismissRequest = onDismissRequest, modifier = modifier,
-        title = retainedTitle, backdrop = backdrop, startAction = startAction, endAction = endAction,
+        title = retainedTitle,
+        backdrop = backdrop ?: LocalHyperOverlayBackdrop.current.takeIf { renderInRootScaffold },
+        startAction = startAction, endAction = endAction,
         insideMargin = insideMargin, scrollOffset = scrollOffset, progressiveBlur = progressiveBlur,
         enableWindowDim = enableWindowDim, renderInRootScaffold = renderInRootScaffold,
         material = material, containerColor = containerColor,
@@ -286,8 +306,8 @@ fun HyperSheetLayout(
             if (!show) {
                 mounted = false
                 retainedTitle = null
+                onDismissFinished?.invoke()
             }
-            onDismissFinished?.invoke()
         },
         content = content,
     )
@@ -325,7 +345,7 @@ fun HyperBottomSheet(
     GlassBottomSheet(
         show = show,
         onDismissRequest = onDismissRequest,
-        backdrop = backdrop,
+        backdrop = backdrop ?: LocalHyperOverlayBackdrop.current,
         title = cachedTitle,
         progressiveBlur = true,
         insideMargin = DpSize(0.dp, 0.dp),
@@ -338,10 +358,10 @@ fun HyperBottomSheet(
             }
         },
         onDismissFinished = {
-            onDismissFinished?.invoke()
             if (!show) {
                 mounted = false
                 cachedDetailTitle = null
+                onDismissFinished?.invoke()
             }
         },
         scrollOffset = { scroll.value.toFloat() },

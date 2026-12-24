@@ -76,7 +76,12 @@ fun HyperTextInputDialog(
             }
         }
         val message = invalid ?: remote ?: errorMessage?.takeUnless { edited }
-        val enabled = show && confirmEnabled && eligible && !pending && remote == null && !submitted
+        // Guard input immediately, but keep the last visible frame through the exit.
+        // In particular a successful submit must not gray out the action on its way down.
+        val eligibleNow = confirmEnabled && eligible && !pending && remote == null
+        var presentation by remember { mutableStateOf(EditorPresentation(cancelText, confirmText, label, eligibleNow, message)) }
+        if (show) presentation = EditorPresentation(cancelText, confirmText, label, eligibleNow, message)
+        val enabled = show && eligibleNow && !submitted
         val haptics = LocalHapticFeedback.current
         fun submit(ime: Boolean) {
             if (!enabled || submitted || draft != field.text) return
@@ -97,7 +102,7 @@ fun HyperTextInputDialog(
                     field = if (next.text == filtered) next else TextFieldValue(filtered, TextRange(filtered.length))
                 }
             },
-            label = label,
+            label = presentation.label,
             useLabelAsPlaceholder = true,
             singleLine = true,
             keyboardOptions = keyboardOptions.copy(imeAction = ImeAction.Done),
@@ -105,13 +110,22 @@ fun HyperTextInputDialog(
             visualTransformation = visualTransformation,
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
-        MutationContent(message, contentKey = { it != null }) { text ->
+        MutationContent(presentation.error, contentKey = { it != null }) { text ->
             if (text != null) Text(
                 text, style = MiuixTheme.textStyles.footnote1, color = MiuixTheme.colorScheme.error,
                 modifier = Modifier.padding(top = 8.dp).semantics { error(text); liveRegion = LiveRegionMode.Polite },
             )
         }
         Spacer(Modifier.height(12.dp))
-        HyperDialogActions(cancelText, confirmText, onDismiss, { submit(false) }, confirmEnabled = enabled)
+        HyperDialogActions(
+            presentation.cancel, presentation.confirm, { if (show) onDismiss() }, { submit(false) },
+            modifier = if (show) Modifier else Modifier.clearAndSetSemantics {},
+            confirmEnabled = presentation.enabled,
+        )
     }
 }
+
+
+private data class EditorPresentation(
+    val cancel: String, val confirm: String, val label: String, val enabled: Boolean, val error: String?,
+)

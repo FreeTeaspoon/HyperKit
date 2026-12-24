@@ -69,7 +69,8 @@ afterEvaluate {
         repositories {
             maven {
                 name = "localRelease"
-                url = rootProject.layout.projectDirectory.dir("artifacts/release/maven").asFile.toURI()
+                val channel = if ('-' in project.version.toString()) "build/preview" else "artifacts/release"
+                url = rootProject.layout.projectDirectory.dir("$channel/maven").asFile.toURI()
             }
         }
     }

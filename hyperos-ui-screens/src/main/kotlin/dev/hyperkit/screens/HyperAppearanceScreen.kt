@@ -43,7 +43,7 @@ fun HyperAppearanceScreen(
     padding: PaddingValues = PaddingValues(16.dp),
 ) {
     var editScale by remember { mutableStateOf(false) }
-    val backdrop = LocalHyperBackdrop.current
+    val backdrop = LocalHyperOverlayBackdrop.current ?: LocalHyperBackdrop.current
     LazyColumn(modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item("palette") {
             Card {

@@ -2,7 +2,9 @@
 
 HyperKit provides reusable dialogs, sheets, top bars, motion and layout tests for
 Android apps built with Jetpack Compose and [Miuix](https://github.com/compose-miuix-ui/miuix).
-Version 2.2.0 uses Miuix 0.9.5-rc06 and Compose 1.13.0.
+The bundled stable release is 2.2.0. This checkout evaluates 2.3.0-rc.1
+with Miuix 0.9.5-rc06 and Compose 1.13.0. Read the [component review](COMPONENTS.md)
+before choosing a component. Existing apps can keep their current versions.
 
 ## Add HyperKit to an app
 
@@ -45,18 +47,26 @@ the components with local sample data. It never requests real permissions.
   localized labels, optional filtering, sync and suspending validation, and a
   host callback for saving. Set a stable session key when editing records.
   Keep a Miuix Scaffold around overlays and use `adjustResize`.
+  For glass, wrap the finished page inside the outer Scaffold content slot
+  with `HyperOverlayViewport`. Keep the popup host outside this capture.
+  The dialog and bottom sheet use this backdrop when no page backdrop is
+  supplied. With blur disabled the viewport skips capture.
 - Import `dev.hyperkit.screens.*` for the optional screens. `HyperTheme` and
   `HyperAppearanceScreen` share an immutable `HyperAppearance`. Use the app's
   existing preference store or load `HyperAppearanceStore.read()` once and
   persist changes with `write()`. Text scaling preserves Android font scale.
   Supply translated `HyperAppearanceLabels` for localized UI.
 - `HyperNavigation` uses stable destination IDs, a bottom bar on compact
-  screens and a rail from 600 dp. Reserve the supplied clearance below lists.
+  screens and a rail from 600 dp. Apply the selection callback synchronously.
+  Taps target a page immediately and swipes commit at rest. Reserve the supplied clearance below lists.
   Record only the scrolling content for top bars. Never sample a backdrop
   inside the layer being recorded.
 - `HyperAboutScreen` accepts custom artwork, a mark, version, links and extra
   content. The header follows the measured hero during scrolling.
 - `HyperOnboarding` presents setup steps and optional secondary actions.
+  Use `HyperOnboardingHost` around the home screen for an animated handoff.
+  Pass a step and `HyperSetupStyle.Welcome`, `Form` or `Ready`, then pass a
+  null step to return. Keep a distinct stable ID for each step.
   The app owns permission contracts, Back handling and completion state.
   Use `HyperWorkflowActions` for a floating primary action with an optional
   secondary choice. Place it outside its page capture.
@@ -65,6 +75,11 @@ the components with local sample data. It never requests real permissions.
   and apply `Modifier.hyperSettingHighlight` to the matching row.
 
 ## Tests
+
+`ParityTest` covers mid-flight tab changes, swipe selection, retained editor
+actions and setup interruption. The optional instrumentation argument
+`inspectFrames=true` saves diagnostic frames of synthetic screens in the
+debug app's private files directory.
 
 Run `python3 scripts/test_sync.py` after packing. Run the demo's Android tests
 on an isolated API 35 emulator with the default Android fonts and English locale.
@@ -158,7 +173,10 @@ and removals already move the rows below them through the reveal.
 python3 scripts/pack_release.py
 ```
 
-This runs the Lint detector test suite and library unit tests, publishes all release AARs and sources JARs into `artifacts/release/maven/`, and writes a SHA-256 verified `artifacts/release/release.json`.
+This runs detector and library unit tests, builds Maven artifacts including
+source archives and writes a SHA-256 manifest. Stable versions go to
+`artifacts/release/`. Prereleases go to `build/preview/` so the installers
+continue to read the stable package.
 
 Before publishing, set `PRIVATE_TERMS` locally to one sensitive term per line
 and run `python3 scripts/check_public.py`. It checks tracked files, nested
@@ -168,7 +186,8 @@ archives, the Git index and reachable history. Keep the term list out of Git.
 
 Use `rememberHyperDialogFocusRequester(show)` inside `HyperDialog` and attach
 its result to the first text field with `Modifier.focusRequester(requester)`.
-Let Miuix dismiss the keyboard so a quick reopen keeps the editor configuration.
+Let the focused dialog dismiss the keyboard. Clearing focus before the exit
+can reset the editor configuration during a quick reopen.
 Set `android:windowSoftInputMode="adjustResize"` on the host activity.
 
 Use `HyperSheetLayout` when the caller supplies a custom scroll container,

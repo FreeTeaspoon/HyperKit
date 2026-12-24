@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.*
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.hyperkit.mod.*
@@ -90,46 +89,56 @@ internal fun Gallery(appearance: HyperAppearance, update: (HyperAppearance) -> U
     }
     var tab by rememberSaveable { mutableStateOf("catalog") }
     var setup by rememberSaveable { mutableIntStateOf(-1) }
+    var previewed by rememberSaveable { mutableStateOf(false) }
     BackHandler(setup >= 0 || tab != "catalog") { if (setup >= 0) setup-- else tab = "catalog" }
-    Box(Modifier.fillMaxSize()) {
-        HyperNavigation(tabs, tab, { tab = it },
-            modifier = if (setup >= 0) Modifier.clearAndSetSemantics {} else Modifier,
-        ) { page, clearance ->
-            when (page) {
-                "catalog" -> Catalog(clearance) { setup = 0 }
-                "appearance" -> Column(Modifier.fillMaxSize()) {
-                    HyperTopBar("Appearance", MiuixScrollBehavior(), false, wide = true)
-                    HyperAppearanceScreen(appearance, update, padding = PaddingValues(
-                        start = 16.dp, end = 16.dp, top = 8.dp, bottom = clearance + 48.dp,
-                    ))
-                }
-                "about" -> {
-                    val uri = LocalUriHandler.current
-                    HyperAboutScreen(
-                        "HyperKit", "Android component library", { Mark() },
-                        listOf(
-                            HyperAction("Source code") { uri.openUri("https://github.com/FreeTeaspoon/HyperKit") },
-                            HyperAction("Apache License 2.0") { uri.openUri("https://www.apache.org/licenses/LICENSE-2.0") },
-                        ), bottomClearance = clearance,
-                    )
+    val step = when (setup) {
+        0 -> HyperSetupStep(
+            "welcome", "HyperKit", "Welcome",
+            HyperAction("Continue") { if (setup == 0) setup = 1 },
+            illustration = { Mark() },
+        )
+        1 -> HyperSetupStep(
+            "permission", "Reminders", "Preview a daily reminder. This example won’t ask for notification access.",
+            HyperAction("Preview reminder") { if (setup == 1) { previewed = true; setup = 2 } },
+            HyperAction("Skip") { if (setup == 1) { previewed = false; setup = 2 } },
+            illustration = { ReminderArtwork() },
+        )
+        2 -> HyperSetupStep(
+            "ready", if (previewed) "Daily reminder" else "All set",
+            if (previewed) "9:00 AM   Time to plan your day" else "",
+            HyperAction("Done") { if (setup == 2) setup = -1 },
+            illustration = { if (previewed) ReminderArtwork() else Mark() },
+        )
+        else -> null
+    }
+    val style = when (setup) {
+        0 -> HyperSetupStyle.Welcome
+        2 -> HyperSetupStyle.Ready
+        else -> HyperSetupStyle.Form
+    }
+    HyperOnboardingHost(step, style, onBack = { if (setup >= 0) setup-- }) {
+        HyperOverlayViewport {
+            HyperNavigation(tabs, tab, { tab = it }) { page, clearance ->
+                when (page) {
+                    "catalog" -> Catalog(clearance) { setup = 0 }
+                    "appearance" -> Column(Modifier.fillMaxSize()) {
+                        HyperTopBar("Appearance", MiuixScrollBehavior(), false, wide = true)
+                        HyperAppearanceScreen(appearance, update, padding = PaddingValues(
+                            start = 16.dp, end = 16.dp, top = 8.dp, bottom = clearance + 48.dp,
+                        ))
+                    }
+                    "about" -> {
+                        val uri = LocalUriHandler.current
+                        HyperAboutScreen(
+                            "HyperKit", "Android component library", { Mark() },
+                            listOf(
+                                HyperAction("Source code") { uri.openUri("https://github.com/FreeTeaspoon/HyperKit") },
+                                HyperAction("Apache License 2.0") { uri.openUri("https://www.apache.org/licenses/LICENSE-2.0") },
+                            ), bottomClearance = clearance,
+                        )
+                    }
                 }
             }
-        }
-        if (setup >= 0) {
-            val welcome = HyperSetupStep(
-                "welcome", "Welcome", "Explore a sample setup. No device permissions will be requested.",
-                HyperAction("Continue") { setup = 1 }, illustration = { Mark() },
-            )
-            val permission = HyperSetupStep(
-                "permission", "Reminders", "An app can explain a permission here before asking Android.",
-                HyperAction("Try reminder preview") { setup = 2 }, HyperAction("Skip") { setup = 2 },
-                illustration = { Mark() },
-            )
-            val ready = HyperSetupStep(
-                "ready", "All set", "Your preview is complete.", HyperAction("Done") { setup = -1 },
-                illustration = { Mark() },
-            )
-            HyperOnboarding(listOf(welcome, permission, ready)[setup], onBack = { setup-- })
         }
     }
 }
@@ -199,10 +208,13 @@ private fun Catalog(clearance: Dp, setup: () -> Unit) {
                             "states" -> {
                                 BasicComponent(title = example.title, onClick = { state = (state + 1) % 3 },
                                     endActions = { BlurMotionText(listOf("Empty", "Loading", "Error")[state]) })
-                                when (state) {
-                                    0 -> HyperEmptyState("No entries")
-                                    1 -> HyperLoadingState("Loading entries")
-                                    else -> HyperErrorState("Unable to load", actionText = "Retry", onAction = { state = 0 })
+                                val states = listOf(HyperPageStateKind.Empty, HyperPageStateKind.Loading, HyperPageStateKind.Error)
+                                HyperPageStateHost(states[state]) {
+                                    when (it) {
+                                        HyperPageStateKind.Empty -> HyperEmptyState("No entries")
+                                        HyperPageStateKind.Loading -> HyperLoadingState("Loading entries")
+                                        else -> HyperErrorState("Unable to load", actionText = "Retry", onAction = { state = 0 })
+                                    }
                                 }
                             }
                             "module" -> HyperModuleStatusCard(
@@ -220,8 +232,23 @@ private fun Catalog(clearance: Dp, setup: () -> Unit) {
         editing, "Display name", name, "Cancel", "Save", { editing = false }, { name = it; editing = false },
         maxLength = 32, validate = { if (it.trim().length < 2) "Use at least two characters" else null },
     )
-    HyperBottomSheet(sheet, "HyperKit", { sheet = false }, backdrop = page) {
+    HyperBottomSheet(sheet, "HyperKit", { sheet = false }) {
         Text("Explore the controls, change the appearance or preview a setup flow. All sample data stays on this device.",
             modifier = Modifier.padding(20.dp))
+    }
+}
+
+@Composable
+private fun ReminderArtwork() {
+    val blue = MiuixTheme.colorScheme.primary
+    Canvas(Modifier.size(138.dp)) {
+        val w = size.width
+        drawCircle(Brush.radialGradient(listOf(blue.copy(alpha = .22f), Color.Transparent)))
+        drawCircle(Brush.linearGradient(listOf(Color(0xff7dc6ff), blue, Color(0xff1650e7))), w * .36f)
+        drawCircle(Color.White.copy(alpha = .87f), w * .28f)
+        val stroke = w * .038f
+        drawLine(blue, center, center - Offset(0f, w * .18f), stroke, StrokeCap.Round)
+        drawLine(blue, center, center + Offset(w * .13f, w * .06f), stroke, StrokeCap.Round)
+        drawCircle(blue, stroke * .8f)
     }
 }

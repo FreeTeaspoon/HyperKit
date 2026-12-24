@@ -13,7 +13,7 @@ class DemoLaunchTest {
             ui.onAllNodesWithText("Onboarding").fetchSemanticsNodes().isNotEmpty()
         }
         ui.onNodeWithText("Onboarding").performClick()
-        ui.onNodeWithText("Continue").performClick()
+        ui.onNodeWithContentDescription("Continue").performClick()
         ui.onNodeWithText("Skip").performClick()
         ui.onNodeWithText("Done").performClick()
         ui.onNodeWithText("Text input").performClick()

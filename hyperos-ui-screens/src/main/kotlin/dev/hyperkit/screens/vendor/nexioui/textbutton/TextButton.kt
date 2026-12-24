@@ -14,7 +14,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
@@ -34,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import dev.hyperkit.screens.vendor.nexioui.internal.GlassDragStretchRatio
 import dev.hyperkit.screens.vendor.nexioui.internal.GlassDragTranslationDamping
 import dev.hyperkit.screens.vendor.nexioui.internal.computeDragTransform
-import dev.hyperkit.screens.vendor.nexioui.internal.drawBlurredPathShadow
 import dev.hyperkit.screens.vendor.nexioui.interaction.InteractiveHighlight
 import dev.hyperkit.screens.vendor.nexioui.material.NexioMaterial
 import top.yukonga.miuix.kmp.basic.Text
@@ -123,12 +128,14 @@ fun TextButton(
     } else {
         Color.White.copy(alpha = 0.85f)
     }
-    // 显式着色按钮用极淡的黑色投影（0.06）；普通按钮仍走主题色 / onSurface。
-    val shadowColor = if (fillColor != null) Color.Black else if (primary) colorScheme.primary else colorScheme.onSurface
+    // HyperKit draws outside the capsule only. A dark neutral shadow must stay dark
+    // on dark surfaces and must not be composited through a translucent button.
+    val shadowColor = if (primary && fillColor == null) colorScheme.primary else Color.Black
     val shadowAlpha = when {
         fillColor != null -> 0.06f
-        primary -> 0.4f * strength
-        else -> 0.4f
+        primary -> 0.18f * strength
+        isLightTheme -> 0.10f
+        else -> 0.18f
     }
 
     val buttonShape: Shape = remember { ContinuousCapsule() }
@@ -194,27 +201,20 @@ fun TextButton(
                 val horizontal = (room - size.width * (scaleX - 1f) / 2f).coerceAtLeast(0f)
                 translationX = drag.translationX.coerceIn(-horizontal, horizontal)
                 translationY = drag.translationY.coerceIn(-12.dp.toPx(), 12.dp.toPx())
-            }
-            .drawBehind {
-                val offsetY = 4.dp.toPx()
-                val blurRadius = 10f * density
-                val radius = size.height / 2f
-                val path = Path().apply {
-                    addRoundRect(
-                        RoundRect(
-                            rect = Rect(0f, offsetY, size.width, size.height + offsetY),
-                            cornerRadius = CornerRadius(radius, radius),
-                        ),
-                    )
-                }
-                drawBlurredPathShadow(
-                    path = path,
-                    color = shadowColor.copy(alpha = shadowAlpha),
-                    blurRadius = blurRadius.coerceAtLeast(0.1f),
-                )
             },
         contentAlignment = Alignment.Center,
     ) {
+        // Native Paint.maskFilter is ignored by hardware canvases. Draw the shadow
+        // independently so the unblurred path cannot show through live glass.
+        Spacer(Modifier.matchParentSize().drawWithCache {
+            val radius = CornerRadius(size.height / 2f)
+            val outline = Path().apply { addRoundRect(RoundRect(Rect(0f, 0f, size.width, size.height), radius)) }
+            onDrawWithContent {
+                clipPath(outline, ClipOp.Difference) { this@onDrawWithContent.drawContent() }
+            }
+        }.dropShadow(buttonShape, Shadow(
+            radius = 10.dp, color = shadowColor.copy(alpha = shadowAlpha), offset = DpOffset(0.dp, 4.dp),
+        )))
         Box(
             modifier = actionModifier
                 .fillMaxWidth()
