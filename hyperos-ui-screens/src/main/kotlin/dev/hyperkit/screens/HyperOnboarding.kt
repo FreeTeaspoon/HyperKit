@@ -4,14 +4,11 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.layout.onSizeChanged
@@ -21,6 +18,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.hyperkit.motion.LocalHyperBlurEnabled
 import dev.hyperkit.ui.HyperBackButton
 import top.yukonga.miuix.kmp.basic.Icon
@@ -29,12 +27,18 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassFloatingActionButton
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import top.yukonga.miuix.kmp.material.GlassColorLayer
-import top.yukonga.miuix.kmp.material.GlassColorBlendMode
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.material.GlassColorBlendMode
+import top.yukonga.miuix.kmp.material.GlassColorLayer
+import top.yukonga.miuix.kmp.nav.core.*
+import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
+import top.yukonga.miuix.kmp.nav.transition.NavTransitions
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 enum class HyperSetupStyle { Welcome, Form, Ready }
 
@@ -47,6 +51,11 @@ data class HyperSetupStep(
     val illustration: @Composable () -> Unit = {},
     val body: @Composable ColumnScope.(active: Boolean) -> Unit = {},
 )
+
+private sealed interface SetupRoute : NavKey {
+    data object Welcome : SetupRoute
+    data object Content : SetupRoute
+}
 
 /** Draw an original soft horizon. The two fields move only during entry or a step change. */
 @Composable
@@ -64,27 +73,17 @@ private fun SetupHorizon(style: HyperSetupStyle) {
         if (p == 0f) return@Canvas
         val w = size.width
         val h = size.height
-        drawRect(Brush.verticalGradient(
-            0f to Color(0xff071338), .36f to Color(0xff1647A0), .76f to Color(0xff547AFE),
-            1f to Color(0xff192955),
-        ), alpha = p)
+        drawRect(
+            Brush.verticalGradient(
+                0f to Color(0xff071338), .36f to Color(0xff1647A0), .76f to Color(0xff547AFE),
+                1f to Color(0xff192955),
+            ),
+            alpha = p,
+        )
         val left = Offset(w * (.16f + phase.value * .66f), h * .76f)
         val right = Offset(w - left.x, h * .59f)
         drawRect(Brush.radialGradient(listOf(Color(0xff44EEFF), Color.Transparent), left, h * .54f), alpha = .79f * p)
         drawRect(Brush.radialGradient(listOf(Color(0xffCE9AFF), Color.Transparent), right, h * .49f), alpha = .83f * p)
-    }
-}
-
-private fun Modifier.revealFromButton(progress: State<Float>, inset: Int) = drawWithCache {
-    val fraction = progress.value
-    if (fraction >= 1f) {
-        onDrawWithContent { drawContent() }
-    } else {
-        val center = Offset(size.width / 2f, size.height - inset - 92.dp.toPx())
-        val start = 48.dp.toPx()
-        val end = kotlin.math.hypot(center.x, maxOf(center.y, size.height - center.y))
-        val path = Path().apply { addOval(Rect(center, start + fraction * (end - start))) }
-        onDrawWithContent { clipPath(path) { this@onDrawWithContent.drawContent() } }
     }
 }
 
@@ -100,7 +99,10 @@ private fun Modifier.setupFocus(amount: State<Float>): Modifier {
     val blur = LocalHyperBlurEnabled.current
     return graphicsLayer {
         val radius = (1f - amount.value) * 8.dp.toPx()
-        renderEffect = if (blur && radius >= .5f) BlurEffect(radius, radius, TileMode.Decal) else null
+        outsets = LayerOutsets.Zero
+        renderEffect = if (blur && radius >= .5f && amount.value > 0.001f) {
+            BlurEffect(radius, radius, TileMode.Decal)
+        } else null
     }
 }
 
@@ -122,27 +124,80 @@ fun HyperOnboarding(
     backLabel: String = "Back",
 ) {
     val circular = style == HyperSetupStyle.Welcome && step.alternative == null && step.next.enabled && !step.next.busy
-    val inset = WindowInsets.navigationBars.getBottom(LocalDensity.current)
-    AnimatedContent(
-        circular, modifier.fillMaxSize(), label = "Welcome expansion",
-        transitionSpec = {
-            // The setup page stays above Welcome in both directions, including an interrupted Back.
-            (EnterTransition.None togetherWith fadeOut(snap(460))).apply {
-                targetContentZIndex = if (targetState) 0f else 1f
-            }.using(null)
-        },
-    ) { welcome ->
-        val active = welcome == circular
-        var last by remember { mutableStateOf(step to style) }
-        if (active) SideEffect { last = step to style }
-        val expansion = transition.animateFloat(transitionSpec = { tween(460) }, label = "Circle radius") {
-            if (it == EnterExitState.Visible) 1f else 0f
+    val surface = MiuixTheme.colorScheme.surface
+    val dark = surface.luminance() < 0.5f
+    val expansionColor = if (dark) Color(0xFF192538) else Color(0xFFEFF5FF)
+    val navCornerRadius = rememberNavSystemCornerRadius()
+    val backStack = remember {
+        if (circular) navBackStackOf(SetupRoute.Welcome)
+        else navBackStackOf(SetupRoute.Welcome, SetupRoute.Content)
+    }
+    var lastWelcome by remember { mutableStateOf(step to style) }
+    var lastContent by remember { mutableStateOf(step to style) }
+    if (circular) lastWelcome = step to style else lastContent = step to style
+
+    LaunchedEffect(circular) {
+        if (circular) {
+            while (backStack.size > 1) backStack.removeLastOrNull()
+        } else if (backStack.lastOrNull() != SetupRoute.Content) {
+            backStack.add(SetupRoute.Content)
         }
-        val clip = if (welcome) Modifier else Modifier.revealFromButton(expansion, inset)
-        SetupPage(
-            if (active) step else last.first, if (active) style else last.second,
-            clip.retiring(!active), onBack, backLabel,
-        )
+    }
+
+    Box(modifier.fillMaxSize()) {
+        NavDisplay(
+            backStack = backStack,
+            onBack = {
+                onBack?.invoke()
+            },
+            transition = NavTransitions.expansion(
+                containerColor = expansionColor,
+                cornerRadius = 48.dp,
+            ),
+            enablePredictiveBack = onBack != null && !circular,
+            effects = NavDisplayEffects(
+                enableCornerClip = true,
+                cornerClipRadius = navCornerRadius,
+                cornerClipMode = NavCornerClipMode.Leading,
+                dimAmount = 0.28f,
+                blockInputDuringTransition = true,
+                backdropColor = Color.Unspecified,
+            ),
+        ) {
+            entry<SetupRoute.Welcome>(swipeDismiss = NavSwipeDirection.None) {
+                val navTransition = LocalNavTransitionScope.current
+                val isTop = circular && backStack.lastOrNull() == SetupRoute.Welcome
+                SetupPage(
+                    step = if (circular) step else lastWelcome.first,
+                    style = if (circular) style else lastWelcome.second,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            compositingStrategy = if (navTransition.isRunning) {
+                                CompositingStrategy.Offscreen
+                            } else {
+                                CompositingStrategy.Auto
+                            }
+                        }
+                        .retiring(!isTop),
+                    expansionColor = expansionColor,
+                )
+            }
+            entry<SetupRoute.Content>(swipeDismiss = NavSwipeDirection.None) {
+                val isTop = !circular && backStack.lastOrNull() == SetupRoute.Content
+                SetupPage(
+                    step = if (!circular) step else lastContent.first,
+                    style = if (!circular) style else lastContent.second,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .retiring(!isTop),
+                    expansionColor = expansionColor,
+                )
+            }
+        }
+        if (onBack != null) {
+            HyperBackButton(onBack, backLabel, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp))
+        }
     }
 }
 
@@ -151,8 +206,7 @@ private fun SetupPage(
     step: HyperSetupStep,
     style: HyperSetupStyle,
     modifier: Modifier,
-    onBack: (() -> Unit)?,
-    backLabel: String,
+    expansionColor: Color,
 ) {
     val surface = MiuixTheme.colorScheme.surface
     val page = if (LocalHyperBlurEnabled.current) rememberLayerBackdrop(backgroundColor = surface) else null
@@ -182,26 +236,39 @@ private fun SetupPage(
                 BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().retiring(!active).setupFocus(focus)) {
                     val top = if (hero) maxHeight * .28f else (maxHeight * .15f).coerceIn(72.dp, 142.dp)
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
-                            top = top, bottom = with(density) { footer.toDp() } + 32.dp,
-                        ).padding(horizontal = 28.dp),
+                        Modifier
+                            .fillMaxSize()
+                            .scrollEndHaptic()
+                            .overScrollVertical()
+                            .verticalScroll(rememberScrollState(), overscrollEffect = null)
+                            .padding(
+                                top = top,
+                                bottom = with(density) { footer.toDp() } + 32.dp,
+                            )
+                            .padding(horizontal = 28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
                         shown.illustration()
-                        Text(shown.title, style = MiuixTheme.textStyles.title1,
-                            fontSize = if (hero) 36.sp else 32.sp, lineHeight = 42.sp,
-                            color = foreground, textAlign = TextAlign.Center)
+                        Text(
+                            shown.title,
+                            style = MiuixTheme.textStyles.title1,
+                            fontSize = if (hero) 36.sp else 32.sp,
+                            lineHeight = 42.sp,
+                            color = foreground,
+                            textAlign = TextAlign.Center,
+                        )
                         if (shown.message.isNotBlank()) Text(
-                            shown.message, color = if (hero) Color.White else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 410.dp),
+                            shown.message,
+                            color = if (hero) Color.White else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(max = 410.dp),
                         )
                         shown.body(this, active)
                     }
                 }
             }
         }
-        if (onBack != null) HyperBackButton(onBack, backLabel, Modifier.statusBarsPadding().padding(12.dp))
         transition.AnimatedContent(
             modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { footer = it.height },
             contentAlignment = Alignment.BottomCenter,
@@ -215,19 +282,37 @@ private fun SetupPage(
             val guard = Modifier.retiring(!active)
             if (pageStyle == HyperSetupStyle.Welcome && action.enabled && !action.busy && shown.alternative == null) {
                 val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-                GlassFloatingActionButton(
-                    onClick = { if (active) action.onClick() },
-                    modifier = guard.navigationBarsPadding().padding(bottom = 44.dp),
-                    backdrop = page, size = 96.dp, fill = Color.White.copy(alpha = .24f), shadow = null,
-                    material = GlassTopAppBarDefaults.buttonMaterial().copy(
-                        third = GlassColorLayer(Color(0x44204d91), GlassColorBlendMode.SrcOver),
-                    ),
+                Box(
+                    modifier = guard
+                        .navigationBarsPadding()
+                        .padding(bottom = 44.dp)
+                        .size(96.dp)
+                        .navTransitionSource(
+                            route = SetupRoute.Content,
+                            cornerRadius = 48.dp,
+                            containerColor = expansionColor,
+                            shape = CircleShape,
+                            sourceKey = "hyperkit-onboarding-welcome-circle",
+                        ),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward),
-                        contentDescription = action.label, tint = Color.White,
-                        modifier = Modifier.size(42.dp).graphicsLayer { scaleX = if (rtl) -1f else 1f },
-                    )
+                    GlassFloatingActionButton(
+                        onClick = { if (active) action.onClick() },
+                        backdrop = page,
+                        size = 96.dp,
+                        fill = Color.White.copy(alpha = .24f),
+                        shadow = null,
+                        material = GlassTopAppBarDefaults.buttonMaterial().copy(
+                            third = GlassColorLayer(Color(0x44204d91), GlassColorBlendMode.SrcOver),
+                        ),
+                    ) {
+                        Icon(
+                            painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward),
+                            contentDescription = action.label,
+                            tint = Color.White,
+                            modifier = Modifier.size(42.dp).graphicsLayer { scaleX = if (rtl) -1f else 1f },
+                        )
+                    }
                 }
             } else {
                 WorkflowActions(action, guard, shown.alternative, page, finish = pageStyle == HyperSetupStyle.Ready)

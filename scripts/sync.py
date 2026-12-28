@@ -65,28 +65,59 @@ def update_dependencies(source, manifest, screens):
     return source
 
 
+def _component_block(group, module, ver, files_map, origin):
+    prefix = group.replace(".", "/") + f"/{module}/{ver}/"
+    entries = sorted((rel[len(prefix):], meta["sha256"]) for rel, meta in files_map.items() if rel.startswith(prefix))
+    if not entries:
+        return None
+    lines = [f'      <component group="{group}" name="{module}" version="{ver}">']
+    for name, digest in entries:
+        lines += [
+            f'         <artifact name="{name}">',
+            f'            <sha256 value="{digest}" origin="{origin}" />',
+            '         </artifact>',
+        ]
+    return "\n".join(lines + ["      </component>"])
+
+
 def verification(source, manifest):
     """Keep other groups, comments, trusted keys and unrelated whitespace byte-for-byte."""
     number = manifest["version"]
     groups = []
     for module in sorted(manifest["artifacts"]):
-        title = f'<component group="dev.hyperkit" name="{module}" version="{number}">'
-        lines = ["      " + title]
-        for suffix in ("-sources.jar", ".aar", ".module", ".pom"):
-            name = f"{module}-{number}{suffix}"
-            digest = manifest["files"][f"dev/hyperkit/{module}/{number}/{name}"]["sha256"]
-            lines += [f'         <artifact name="{name}">',
-                      f'            <sha256 value="{digest}" origin="HyperKit {number}" />',
-                      '         </artifact>']
-        groups.append("\n".join(lines + ["      </component>"]))
+        block = _component_block("dev.hyperkit", module, number, manifest["files"], f"HyperKit {number}")
+        if block:
+            groups.append(block)
+    miuix_ver = manifest.get("miuixVersion")
+    miuix_group = manifest.get("miuixGroupId")
+    if miuix_ver and miuix_group == "top.yukonga.miuix.kmp":
+        miuix_names = []
+        for m in sorted(manifest.get("miuixArtifacts", [])):
+            miuix_names.extend([m, f"{m}-android"])
+        for module in miuix_names:
+            block = _component_block(miuix_group, module, miuix_ver, manifest["files"], f"HyperKit {number} Miuix {miuix_ver}")
+            if block:
+                groups.append(block)
+        source = re.sub(
+            rf'(?ms)^ *<component\s+group="top\.yukonga\.miuix\.kmp"[^>]*version="{re.escape(miuix_ver)}"[^>]*>.*?</component> *\n',
+            '',
+            source,
+        )
     source = re.sub(r'(?ms)^ *<component\s+group="dev\.hyperkit"[^>]*>.*?</component> *\n', '', source)
     if source.count("</components>") != 1 or re.search(r'<component\b[^>]*group="dev\.hyperkit"', source):
         raise SystemExit("Custom verification metadata layout needs a manual integration")
     result = re.sub(r'(?m)^( *</components>)', lambda m: "\n".join(groups) + "\n" + m[1], source)
     parsed = ET.fromstring(result)
-    if len(parsed.findall(".//{*}component[@group='dev.hyperkit']")) != len(groups):
+    if len(parsed.findall(".//{*}component[@group='dev.hyperkit']")) != len(manifest["artifacts"]):
         raise SystemExit("Could not update dependency verification safely")
     return result
+
+
+def _managed_subtrees(manifest):
+    subtrees = [Path("dev/hyperkit")]
+    if manifest and manifest.get("miuixGroupId") == "top.yukonga.miuix.kmp":
+        subtrees.append(Path("top/yukonga/miuix/kmp"))
+    return subtrees
 
 
 def sync(root, apply=False, screens=False):
@@ -96,11 +127,13 @@ def sync(root, apply=False, screens=False):
     version(target)
     dest = root / "ui-packages"
     meta = dest / "hyperos-ui-release.json"
-    group = dest / "maven/dev/hyperkit"
+    maven = dest / "maven"
+    group = maven / "dev/hyperkit"
+    miuix_group = maven / "top/yukonga/miuix/kmp"
     settings = root / "settings.gradle.kts"
     app = root / "app/build.gradle.kts"
     hashes = root / "gradle/verification-metadata.xml"
-    for path in (group, meta, dest / "HyperKit-LICENSE", dest / "HyperKit-NOTICE", settings, app, hashes):
+    for path in (group, miuix_group, meta, dest / "HyperKit-LICENSE", dest / "HyperKit-NOTICE", settings, app, hashes):
         if path.resolve() != path:
             raise SystemExit(f"Refusing a linked installation path: {path}")
     if not app.is_file() or not settings.is_file():
@@ -108,11 +141,17 @@ def sync(root, apply=False, screens=False):
     old = json.loads(meta.read_text()) if meta.exists() else None
     if old and (old.get("groupId") != "dev.hyperkit" or version(old["version"]) > version(target)):
         raise SystemExit("Unexpected installation or newer version. No files changed")
-    if group.exists():
+    old_subtrees = _managed_subtrees(old)
+    if any((maven / sub).exists() for sub in old_subtrees):
         if not old:
             raise SystemExit("Unmanaged local repository. No files changed")
-        actual = {p.relative_to(dest / "maven").as_posix(): sha256_file(p)
-                  for p in group.rglob("*") if p.is_file()}
+        actual = {}
+        for sub in old_subtrees:
+            base = maven / sub
+            if base.exists():
+                for p in base.rglob("*"):
+                    if p.is_file():
+                        actual[p.relative_to(maven).as_posix()] = sha256_file(p)
         if actual != {k: v["sha256"] for k, v in old["files"].items()}:
             raise SystemExit("Modified local HyperKit files. Inspect them before replacing the package")
     build = app.read_text()
@@ -143,34 +182,46 @@ def sync(root, apply=False, screens=False):
     for name in ("LICENSE", "NOTICE"):
         edits[dest / ("HyperKit-" + name)] = (ROOT / name).read_bytes()
     changes = {path: data for path, data in edits.items() if not path.exists() or path.read_bytes() != data}
-    bundle = not group.exists() or old != manifest
+    new_subtrees = _managed_subtrees(manifest)
+    bundle = not all((maven / sub).exists() for sub in new_subtrees) or old != manifest
     state = "install" if not old else "upgrade" if old["version"] != target else "repair" if changes or bundle else "current"
     print(f"{state}: {old['version'] if old else 'absent'} -> {target}")
     for path in changes:
         print(path.relative_to(root))
     if not apply or state == "current":
         return state
-    # Prepare everything before replacing the managed group. Roll back on write errors.
+    # Prepare everything before replacing managed groups. Roll back on write errors.
     previous = {p: p.read_bytes() if p.exists() else None for p in changes}
     with tempfile.TemporaryDirectory(dir=root) as work:
-        backup = Path(work) / "old"
-        staged = Path(work) / "new"
+        work_path = Path(work)
+        backups = {}
+        staged = {}
         if bundle:
-            shutil.copytree(RELEASE / "maven/dev/hyperkit", staged)
-            group.parent.mkdir(parents=True, exist_ok=True)
-            if group.exists():
-                group.rename(backup)
+            for i, sub in enumerate(new_subtrees):
+                s = work_path / f"new_{i}"
+                shutil.copytree(RELEASE / "maven" / sub, s)
+                staged[sub] = s
+                target_sub = maven / sub
+                target_sub.parent.mkdir(parents=True, exist_ok=True)
+                if target_sub.exists():
+                    b = work_path / f"old_{i}"
+                    target_sub.rename(b)
+                    backups[sub] = b
         try:
             if bundle:
-                staged.rename(group)
+                for sub, s in staged.items():
+                    s.rename(maven / sub)
             for path, data in changes.items():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
         except BaseException:
-            if bundle and not staged.exists():
-                group.rename(staged)
-            if backup.exists():
-                backup.rename(group)
+            if bundle:
+                for sub in staged:
+                    target_sub = maven / sub
+                    if target_sub.exists():
+                        shutil.rmtree(target_sub)
+                    if sub in backups and backups[sub].exists():
+                        backups[sub].rename(target_sub)
             for path, data in previous.items():
                 if data is None:
                     path.unlink(missing_ok=True)

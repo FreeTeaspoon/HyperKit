@@ -90,6 +90,25 @@ dependencies {
             sync(self.root, True)
         self.assertFalse((self.root / "ui-packages").exists())
 
+    def test_bundled_patched_miuix_metadata(self):
+        from sync import verification
+        manifest = {
+            "version": "2.3.0",
+            "artifacts": ["hyperos-ui-core"],
+            "miuixGroupId": "top.yukonga.miuix.kmp",
+            "miuixVersion": "0.9.5-rc06.1",
+            "miuixArtifacts": ["miuix-ui"],
+            "files": {
+                "dev/hyperkit/hyperos-ui-core/2.3.0/hyperos-ui-core-2.3.0.aar": {"sha256": "a" * 64},
+                "top/yukonga/miuix/kmp/miuix-ui/0.9.5-rc06.1/miuix-ui-0.9.5-rc06.1.pom": {"sha256": "b" * 64},
+                "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc06.1/miuix-ui-android-0.9.5-rc06.1.aar": {"sha256": "c" * 64},
+            },
+        }
+        updated = verification(self.metadata.read_text(), manifest)
+        self.assertIn('group="dev.hyperkit" name="hyperos-ui-core" version="2.3.0"', updated)
+        self.assertIn('group="top.yukonga.miuix.kmp" name="miuix-ui-android" version="0.9.5-rc06.1"', updated)
+        self.assertEqual(updated, verification(updated, manifest))
+
 
 if __name__ == "__main__":
     unittest.main()

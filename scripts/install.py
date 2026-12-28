@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install or upgrade HyperKit Maven artifacts inside an Android project's ui-packages/maven/."""
+"""Install or upgrade HyperKit (and bundled patched Miuix) Maven artifacts inside an Android project's ui-packages/maven/."""
 import argparse
 import hashlib
 import json
@@ -18,6 +18,13 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def allowed_prefixes(manifest: dict) -> tuple[str, ...]:
+    prefixes = ["dev/hyperkit/"]
+    if manifest.get("miuixGroupId") == "top.yukonga.miuix.kmp":
+        prefixes.append("top/yukonga/miuix/kmp/")
+    return tuple(prefixes)
+
+
 def verify_release(release_dir: Path) -> dict:
     manifest_path = release_dir / "release.json"
     if not manifest_path.is_file():
@@ -29,8 +36,9 @@ def verify_release(release_dir: Path) -> dict:
     actual_files = {p.relative_to(maven_dir).as_posix() for p in maven_dir.rglob("*") if p.is_file()}
     if actual_files != set(manifest["files"]):
         raise SystemExit("Maven repository contents differ from the manifest")
+    prefixes = allowed_prefixes(manifest)
     for rel, meta in manifest["files"].items():
-        if not rel.startswith("dev/hyperkit/") or not (maven_dir / rel).resolve().is_relative_to(maven_dir.resolve()):
+        if not rel.startswith(prefixes) or not (maven_dir / rel).resolve().is_relative_to(maven_dir.resolve()):
             raise SystemExit(f"Invalid artifact path: {rel}")
         target = maven_dir / rel
         if not target.is_file():
@@ -81,13 +89,16 @@ def main() -> int:
     manifest = verify_release(release_dir)
     dest_root = project_dir / "ui-packages"
     dest_maven = dest_root / "maven"
-    group_dir = dest_maven / "dev" / "hyperkit"
-    if not group_dir.resolve().is_relative_to(project_dir):
-        raise SystemExit("Refusing to write outside the Android project")
-    if group_dir.exists():
-        if not (dest_root / "hyperos-ui-release.json").is_file():
-            raise SystemExit("Existing dev.hyperkit repository has no installation manifest")
-        shutil.rmtree(group_dir)
+    managed_dirs = [dest_maven / "dev" / "hyperkit"]
+    if manifest.get("miuixGroupId") == "top.yukonga.miuix.kmp":
+        managed_dirs.append(dest_maven / "top" / "yukonga" / "miuix" / "kmp")
+    for group_dir in managed_dirs:
+        if not group_dir.resolve().is_relative_to(project_dir):
+            raise SystemExit("Refusing to write outside the Android project")
+        if group_dir.exists():
+            if not (dest_root / "hyperos-ui-release.json").is_file():
+                raise SystemExit(f"Existing managed repository {group_dir} has no installation manifest")
+            shutil.rmtree(group_dir)
     dest_root.mkdir(parents=True, exist_ok=True)
     shutil.copytree(release_dir / "maven", dest_maven, dirs_exist_ok=True)
     for name in ("LICENSE", "NOTICE"):
@@ -96,7 +107,9 @@ def main() -> int:
 
     updated_settings = ensure_settings_repo(project_dir)
     version = manifest["version"]
-    print(f"Installed dev.hyperkit:hyperos-ui-*:{version} into {dest_maven}")
+    miuix_ver = manifest.get("miuixVersion")
+    extra = f" + patched Miuix {miuix_ver}" if miuix_ver else ""
+    print(f"Installed dev.hyperkit:hyperos-ui-*:{version}{extra} into {dest_maven}")
     if updated_settings:
         print(f"Added local Maven repository to {project_dir / 'settings.gradle.kts'}")
     print("Dependencies to add in app/build.gradle.kts:")

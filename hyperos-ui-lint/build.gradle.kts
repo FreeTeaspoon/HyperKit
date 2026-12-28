@@ -9,7 +9,7 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
-val lintVersion = "32.5.1"
+val lintVersion = "32.5.3"
 
 dependencies {
     compileOnly("com.android.tools.lint:lint-api:$lintVersion")

@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.hyperkit.motion.LocalHyperBlurEnabled
+import dev.hyperkit.motion.WithoutTextMotion
 import dev.hyperkit.screens.vendor.nexioui.material.*
 import dev.hyperkit.screens.vendor.nexioui.textbutton.TextButton
 import dev.hyperkit.screens.vendor.nexioui.theme.*
@@ -63,6 +64,10 @@ internal fun WorkflowActions(
     val blur = LocalHyperBlurEnabled.current && page != null
     val material = remember(blur) { NexioMaterial(if (blur) NexioMaterialLevel.Soft else NexioMaterialLevel.None) }
     val backdrop = if (page != null && blur) {
+        DisposableEffect(page) {
+            page.registerConsumer()
+            onDispose { page.unregisterConsumer() }
+        }
         remember(page) { PageSample(page) }
     } else rememberCanvasBackdrop { }
     SoftGlassTheme(
@@ -85,24 +90,26 @@ internal fun WorkflowActions(
                         val loading by animateFloatAsState(if (action.busy) 1f else 0f, tween(150), label = "Submission")
                         var label by remember { mutableStateOf(action.label) }
                         if (!action.busy) label = action.label
-                        Box(contentAlignment = Alignment.Center) {
-                            TextButton(
-                                text = label,
-                                fillColor = if (white) Color.White else null,
-                                textColor = ink.copy(alpha = 1f - loading),
-                                onClick = { if (enabled) action.onClick() },
-                                enabled = enabled, primary = index == 0,
-                                material = material, backdrop = backdrop, minHeight = 50.dp,
-                                primaryTintStrength = if (enabled || action.busy) 1f else 0.45f,
-                                actionModifier = if (action.busy) Modifier.clearAndSetSemantics {
-                                    contentDescription = action.label
-                                    disabled()
-                                    progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-                                } else Modifier,
-                            )
-                            if (loading > 0f) InfiniteProgressIndicator(
-                                modifier = Modifier.graphicsLayer { alpha = loading }, color = ink, size = 20.dp,
-                            )
+                        WithoutTextMotion {
+                            Box(contentAlignment = Alignment.Center) {
+                                TextButton(
+                                    text = label,
+                                    fillColor = if (white) Color.White else null,
+                                    textColor = ink.copy(alpha = 1f - loading),
+                                    onClick = { if (enabled) action.onClick() },
+                                    enabled = enabled, primary = index == 0,
+                                    material = material, backdrop = backdrop, minHeight = 50.dp,
+                                    primaryTintStrength = if (enabled || action.busy) 1f else 0.45f,
+                                    actionModifier = if (action.busy) Modifier.clearAndSetSemantics {
+                                        contentDescription = action.label
+                                        disabled()
+                                        progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+                                    } else Modifier,
+                                )
+                                if (loading > 0f) InfiniteProgressIndicator(
+                                    modifier = Modifier.graphicsLayer { alpha = loading }, color = ink, size = 20.dp,
+                                )
+                            }
                         }
                     }
                 }

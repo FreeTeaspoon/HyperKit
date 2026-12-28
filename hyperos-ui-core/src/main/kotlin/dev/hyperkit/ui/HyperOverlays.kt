@@ -112,37 +112,24 @@ fun HyperDialog(
         cachedSummary = summary
     }
     if (!mounted) return
-    var focused by remember { mutableStateOf(false) }
-    val keyboard = LocalSoftwareKeyboardController.current
-    // Published RC06 hides the keyboard based only on the window inset. That inset
-    // can still be zero on a fast close or belong to a different editor. Handle
-    // dismissal in the popup, preserving the original controller for its fields.
-    CompositionLocalProvider(LocalSoftwareKeyboardController provides null) {
-        GlassDialog(
-            show = show,
-            onDismissRequest = onDismissRequest,
-            backdrop = backdrop ?: LocalHyperOverlayBackdrop.current.takeIf { renderInRootScaffold },
-            modifier = modifier.onFocusChanged { focused = it.hasFocus }.focusGroup(),
-            renderInRootScaffold = renderInRootScaffold,
-            title = cachedTitle,
-            summary = cachedSummary,
-            onDismissFinished = {
-                if (!show) {
-                    mounted = false
-                    cachedTitle = null
-                    cachedSummary = null
-                    onDismissFinished?.invoke()
-                }
-            },
-        ) {
-            CompositionLocalProvider(LocalSoftwareKeyboardController provides keyboard) {
-                LaunchedEffect(show) {
-                    if (!show && focused) keyboard?.hide()
-                }
-                content()
+    GlassDialog(
+        show = show,
+        onDismissRequest = onDismissRequest,
+        backdrop = backdrop ?: LocalHyperOverlayBackdrop.current.takeIf { renderInRootScaffold },
+        modifier = modifier,
+        renderInRootScaffold = renderInRootScaffold,
+        title = cachedTitle,
+        summary = cachedSummary,
+        onDismissFinished = {
+            if (!show) {
+                mounted = false
+                cachedTitle = null
+                cachedSummary = null
+                onDismissFinished?.invoke()
             }
-        }
-    }
+        },
+        content = content,
+    )
 }
 
 /**

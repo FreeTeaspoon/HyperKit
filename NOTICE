@@ -4,6 +4,18 @@ Copyright 2026 HyperKit contributors
 Includes the Gradle Wrapper, distributed under the Apache License, Version 2.0.
 Copyright Gradle, Inc.
 
+Distributes a patched Android build of compose-miuix-ui (Miuix) v0.9.5-rc06
+(5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e), Apache-2.0, under version
+0.9.5-rc06.1. HyperKit's About background shader is also adapted from the
+Miuix example app (OS3BgFrag / BgEffectPainter), Apache-2.0.
+https://github.com/compose-miuix-ui/miuix
+Modifications tracked in third_party/patches/miuix-hyperkit.patch include
+backdrop consumer gating, OS4 glass surfaces and dropdown dismissal, dialog
+focus-aware keyboard ownership and locked-dialog Back handling, dialog
+accessibility semantics, single-scrim interrupted navigation, multi-finger
+swipe-dismiss cancellation, pull-to-refresh controls, and plain-text motion
+hooks.
+
 The optional screens module uses the Android adaptations of NexioUI 0.1.8
 (0bf1db95953f35cbb4ba8a876d4da10bd129115d) and SoftGlass 0.1.7
 (e15c2690192f1ce2cb735232076e4fad39c84ece) by HaoZai000, Apache-2.0.

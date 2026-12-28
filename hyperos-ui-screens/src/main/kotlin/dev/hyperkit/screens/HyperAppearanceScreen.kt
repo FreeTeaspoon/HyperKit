@@ -3,19 +3,27 @@ package dev.hyperkit.screens
 import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.hyperkit.motion.PreferenceExpansion
 import dev.hyperkit.ui.*
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.*
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 data class HyperAppearanceLabels(
     val mode: String = "Theme mode",
@@ -41,27 +49,43 @@ fun HyperAppearanceScreen(
     labels: HyperAppearanceLabels = HyperAppearanceLabels(),
     blurSupported: Boolean = Build.VERSION.SDK_INT >= 31,
     padding: PaddingValues = PaddingValues(16.dp),
+    listState: LazyListState = rememberLazyListState(),
+    scrollBehavior: ScrollBehavior? = null,
+    backdrop: LayerBackdrop? = null,
 ) {
     var editScale by remember { mutableStateOf(false) }
-    val backdrop = LocalHyperOverlayBackdrop.current ?: LocalHyperBackdrop.current
-    LazyColumn(modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val overlayBackdrop = LocalHyperOverlayBackdrop.current ?: backdrop ?: LocalHyperBackdrop.current
+    LazyColumn(
+        state = listState,
+        overscrollEffect = null,
+        modifier = modifier
+            .fillMaxSize()
+            .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
+            .scrollEndHaptic()
+            .overScrollVertical(onOffsetChanged = { offset ->
+                scrollBehavior?.state?.overscrollOffset = offset
+            })
+            .then(if (scrollBehavior != null) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier),
+        contentPadding = padding,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         item("palette") {
-            Card {
+            GlassCard {
                 GlassDropdownPreference(
                     { onChange(value.copy(mode = HyperMode.entries[it])) },
-                    HyperMode.entries.map(labels.modeName), value.mode.ordinal, labels.mode, backdrop,
+                    HyperMode.entries.map(labels.modeName), value.mode.ordinal, labels.mode, overlayBackdrop,
                 )
                 SwitchPreference(value.monet, { onChange(value.copy(monet = it)) }, labels.monet)
                 PreferenceExpansion(value.monet) {
                     GlassDropdownPreference(
                         { onChange(value.copy(accent = HyperAccent.entries[it])) },
-                        HyperAccent.entries.map(labels.accentName), value.accent.ordinal, labels.accent, backdrop,
+                        HyperAccent.entries.map(labels.accentName), value.accent.ordinal, labels.accent, overlayBackdrop,
                     )
                     // Android supplies the entire palette for the system seed.
                     PreferenceExpansion(value.accent.seed != null) {
                         GlassDropdownPreference(
                             { onChange(value.copy(palette = ThemePaletteStyle.entries[it])) },
-                            ThemePaletteStyle.entries.map(labels.styleName), value.palette.ordinal, labels.style, backdrop,
+                            ThemePaletteStyle.entries.map(labels.styleName), value.palette.ordinal, labels.style, overlayBackdrop,
                         )
                     }
                     SwitchPreference(value.pureBlack, { onChange(value.copy(pureBlack = it)) }, labels.black)
@@ -69,7 +93,7 @@ fun HyperAppearanceScreen(
             }
         }
         item("effects") {
-            Card {
+            GlassCard {
                 SwitchPreference(value.blur && blurSupported, { onChange(value.copy(blur = it)) }, labels.blur, enabled = blurSupported)
                 var preview by remember(value.scale) { mutableFloatStateOf(value.scale.toFloat()) }
                 ArrowPreference(

@@ -33,19 +33,24 @@ def main():
     for name in tracked.split(b"\0"):
         if name:
             path = Path(os.fsdecode(name))
-            scan((ROOT / path).read_bytes(), str(path), terms)
+            full = ROOT / path
+            if full.is_file():
+                scan(full.read_bytes(), str(path), terms)
     refs = git("for-each-ref", "--format=%(objectname) %(refname)")
     scan(refs, "refs", terms)
     ids = {line.split()[0] for line in git("rev-list", "--all", "--objects").splitlines()}
     ids.update(line.split()[0] for line in refs.splitlines())
-    ids.update(line.split()[1] for line in git("ls-files", "-s").splitlines())
+    ids.update(line.split()[1] for line in git("ls-files", "-s").splitlines() if not line.startswith(b"160000 "))
     data = subprocess.check_output(
         ["git", "cat-file", "--batch"], cwd=ROOT, input=b"\n".join(ids) + b"\n"
     )
     scan(data, "Git metadata or file contents", terms)
     stream = io.BytesIO(data)
     while header := stream.readline():
-        oid, kind, size = header.split()
+        parts = header.split()
+        if len(parts) < 3 or parts[1] == b"missing":
+            continue
+        oid, kind, size = parts[0], parts[1], parts[2]
         content = stream.read(int(size))
         if kind == b"blob" and content.startswith(b"PK"):
             scan(content, oid.decode(), terms)

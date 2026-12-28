@@ -28,12 +28,15 @@ import java.time.LocalDate
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.*
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -121,11 +124,31 @@ internal fun Gallery(appearance: HyperAppearance, update: (HyperAppearance) -> U
             HyperNavigation(tabs, tab, { tab = it }) { page, clearance ->
                 when (page) {
                     "catalog" -> Catalog(clearance) { setup = 0 }
-                    "appearance" -> Column(Modifier.fillMaxSize()) {
-                        HyperTopBar("Appearance", MiuixScrollBehavior(), false, wide = true)
-                        HyperAppearanceScreen(appearance, update, padding = PaddingValues(
-                            start = 16.dp, end = 16.dp, top = 8.dp, bottom = clearance + 48.dp,
-                        ))
+                    "appearance" -> {
+                        val appearanceList = rememberLazyListState()
+                        val appearanceScroll = MiuixScrollBehavior()
+                        val appearanceBackdrop = if (LocalHyperBlurEnabled.current) {
+                            rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
+                        } else null
+                        Scaffold(
+                            topBar = {
+                                HyperTopBar("Appearance", appearanceList, appearanceScroll, backdrop = appearanceBackdrop)
+                            },
+                        ) { insets ->
+                            HyperAppearanceScreen(
+                                value = appearance,
+                                onChange = update,
+                                padding = PaddingValues(
+                                    start = 12.dp,
+                                    end = 12.dp,
+                                    top = insets.calculateTopPadding() + 8.dp,
+                                    bottom = clearance + insets.calculateBottomPadding() + 20.dp,
+                                ),
+                                listState = appearanceList,
+                                scrollBehavior = appearanceScroll,
+                                backdrop = appearanceBackdrop,
+                            )
+                        }
                     }
                     "about" -> {
                         val uri = LocalUriHandler.current
@@ -168,17 +191,24 @@ private fun Catalog(clearance: Dp, setup: () -> Unit) {
         },
     ) { insets ->
         LazyColumn(
-            Modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection)
-                .then(if (page == null) Modifier else Modifier.layerBackdrop(page)),
+            Modifier
+                .fillMaxSize()
+                .then(if (page == null) Modifier else Modifier.layerBackdrop(page))
+                .scrollEndHaptic()
+                .overScrollVertical(onOffsetChanged = { offset ->
+                    scroll.state.overscrollOffset = offset
+                })
+                .nestedScroll(scroll.nestedScrollConnection),
             state = list,
+            overscrollEffect = null,
             contentPadding = PaddingValues(
-                top = insets.calculateTopPadding() + 8.dp, start = 16.dp, end = 16.dp,
+                top = insets.calculateTopPadding() + 8.dp, start = 12.dp, end = 12.dp,
                 bottom = clearance + insets.calculateBottomPadding() + 20.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(examples, key = { it.id }) { example ->
-                Card {
+                GlassCard {
                     Column(Modifier.fillMaxWidth().hyperSettingHighlight(highlight == example.id)) {
                         when (example.id) {
                             "editor" -> ArrowPreference(example.title, summary = name, onClick = { editing = true })

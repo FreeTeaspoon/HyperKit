@@ -7,12 +7,11 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.hyperkit.motion.LocalHyperBlurEnabled
+import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.*
@@ -21,6 +20,9 @@ import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
+
+/** True when the enclosing [HyperNavigation] page is the active destination. */
+val LocalHyperPageActive = compositionLocalOf { true }
 
 data class HyperDestination(val id: String, val item: GlassNavigationItem)
 
@@ -76,36 +78,62 @@ fun HyperNavigation(
         }
     }
     val page = if (LocalHyperBlurEnabled.current) rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface) else null
+    val currentContent by rememberUpdatedState(content)
+    val pagerHost = remember {
+        movableContentOf<Modifier, Dp, Int> { pagerModifier, bottomClearance, currentActive ->
+            HorizontalPager(
+                state = pager,
+                key = { ids[it] },
+                modifier = pagerModifier.pagerGestureOverride(pager, fling),
+                userScrollEnabled = false,
+                pageNestedScrollConnection = PagerGestureNestedScrollConnection,
+                flingBehavior = fling,
+                verticalAlignment = Alignment.Top,
+                beyondViewportPageCount = minOf(2, ids.lastIndex),
+                overscrollEffect = null,
+            ) { position ->
+                val isPageActive = position == currentActive
+                val guard = if (isPageActive) Modifier else Modifier.clearAndSetSemantics {}
+                CompositionLocalProvider(LocalHyperPageActive provides isPageActive) {
+                    Box(guard.fillMaxSize()) { currentContent(ids[position], bottomClearance) }
+                }
+            }
+        }
+    }
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
         val wide = maxWidth >= railBreakpoint
-        val density = LocalDensity.current
-        var barHeight by remember(density, wide) { mutableStateOf(GlassNavigationBarDefaults.Height + 32.dp) }
-        val rail = GlassNavigationRailDefaults.ExpandedWidth + GlassNavigationRailDefaults.Margin * 2
-        HorizontalPager(
-            state = pager,
-            key = { ids[it] },
-            modifier = Modifier.fillMaxSize().then(if (page == null) Modifier else Modifier.layerBackdrop(page))
-                .padding(start = if (wide) rail else 0.dp)
-                .pagerGestureOverride(pager, fling),
-            userScrollEnabled = false,
-            pageNestedScrollConnection = PagerGestureNestedScrollConnection,
-            flingBehavior = fling,
-            verticalAlignment = Alignment.Top,
-            beyondViewportPageCount = minOf(2, ids.lastIndex),
-            overscrollEffect = null,
-        ) { position ->
-            val guard = if (position == active) Modifier else Modifier.clearAndSetSemantics {}
-            Box(guard.fillMaxSize()) { content(ids[position], if (wide) 0.dp else barHeight) }
-        }
         if (wide) {
+            val rail = GlassNavigationRailDefaults.ExpandedWidth + GlassNavigationRailDefaults.Margin * 2
+            pagerHost(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (page == null) Modifier else Modifier.layerBackdrop(page))
+                    .padding(start = rail),
+                0.dp,
+                active,
+            )
             GlassNavigationRail(items, active, select, page, showToggle = false)
         } else {
-            GlassNavigationBar(
-                items, active, select, page,
-                modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp)
-                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
-                    .padding(horizontal = 24.dp),
-            )
+            Scaffold(
+                containerColor = MiuixTheme.colorScheme.surface,
+                bottomBar = {
+                    GlassNavigationBar(
+                        items = items,
+                        selectedIndex = active,
+                        onSelect = select,
+                        backdrop = page,
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                    )
+                },
+            ) { scaffoldPadding ->
+                pagerHost(
+                    Modifier
+                        .fillMaxSize()
+                        .then(if (page == null) Modifier else Modifier.layerBackdrop(page)),
+                    scaffoldPadding.calculateBottomPadding(),
+                    active,
+                )
+            }
         }
     }
 }
