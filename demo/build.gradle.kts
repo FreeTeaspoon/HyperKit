@@ -10,7 +10,7 @@ android {
         applicationId = "dev.hyperkit.demo"
         minSdk = 33
         targetSdk = 37
-        versionCode = 2
+        versionCode = 3
         versionName = project.version.toString()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

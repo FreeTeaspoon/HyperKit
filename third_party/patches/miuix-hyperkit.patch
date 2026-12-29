@@ -18,7 +18,7 @@ index ac20933b..96c3795a 100644
          commandLine("git", "rev-parse", "--short", "HEAD")
      }.standardOutput.asText.get().trim()
 diff --git a/build-logic/src/main/kotlin/module.publication.gradle.kts b/build-logic/src/main/kotlin/module.publication.gradle.kts
-index 3278b86f..ad316add 100644
+index 3278b86f..50e56df9 100644
 --- a/build-logic/src/main/kotlin/module.publication.gradle.kts
 +++ b/build-logic/src/main/kotlin/module.publication.gradle.kts
 @@ -30,7 +30,7 @@ val versionSuffix = when {
@@ -35,7 +35,7 @@ index 3278b86f..ad316add 100644
  val githubPackagesUrl = "https://maven.pkg.github.com/compose-miuix-ui/miuix"
  val sonatypePackageUrl = layout.buildDirectory.dir("publishing/mavenCentral")
 -val localPackageUrl = layout.buildDirectory.dir("repository/local")
-+val localPackageUrl = project.findProperty("miuixLocalRepo")?.toString()?.takeIf { it.isNotBlank() }?.let { file(it) } ?: layout.buildDirectory.dir("repository/local").get().asFile
++val localPackageUrl = project.findProperty("miuixLocalRepo")?.toString()?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) } ?: layout.buildDirectory.dir("repository/local").get().asFile
  
  val localPropertiesFile: File = project.rootProject.file("local.properties")
  val localProperties = Properties()

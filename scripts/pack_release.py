@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 MIUIX_DIR = ROOT / "third_party" / "miuix"
-VERSION = "2.3.0-rc.1"
+VERSION = "2.3.0"
 MIUIX_VERSION = "0.9.5-rc06.1"
 RELEASE_DIR = ROOT / ("build/preview" if "-" in VERSION else "artifacts/release")
 MAVEN_DIR = RELEASE_DIR / "maven"
@@ -155,7 +155,7 @@ def main() -> int:
         shutil.rmtree(miuix_stage)
     miuix_tasks = [
         f"-PmiuixVersion={MIUIX_VERSION}",
-        f"-PmiuixLocalRepo={miuix_stage}",
+        "-PmiuixLocalRepo=build/hyperkit-maven",
         *[f":{m}:publishAndroidPublicationToLocalRepository" for m in MIUIX_MODULES],
     ]
     miuix_out = run_gradle(MIUIX_DIR, miuix_tasks, "build/hyperkit-maven/**/*")
