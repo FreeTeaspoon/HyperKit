@@ -67,11 +67,20 @@ def update_dependencies(source, manifest, screens):
 
 def _component_block(group, module, ver, files_map, origin):
     prefix = group.replace(".", "/") + f"/{module}/{ver}/"
-    entries = sorted((rel[len(prefix):], meta["sha256"]) for rel, meta in files_map.items() if rel.startswith(prefix))
+    entries = []
+    for rel, meta in sorted(files_map.items()):
+        if not rel.startswith(prefix):
+            continue
+        name = rel[len(prefix):]
+        # Miuix KMP Android .module metadata declares files[].name as "<base>.aar"
+        # while the Maven file URL is "<base>-android-<ver>.aar".
+        if group == "top.yukonga.miuix.kmp" and module.endswith("-android") and name == f"{module}-{ver}.aar":
+            entries.append((f"{module.removesuffix('-android')}.aar", meta["sha256"]))
+        entries.append((name, meta["sha256"]))
     if not entries:
         return None
     lines = [f'      <component group="{group}" name="{module}" version="{ver}">']
-    for name, digest in entries:
+    for name, digest in sorted(set(entries)):
         lines += [
             f'         <artifact name="{name}">',
             f'            <sha256 value="{digest}" origin="{origin}" />',

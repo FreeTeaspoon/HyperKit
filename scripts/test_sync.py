@@ -107,6 +107,7 @@ dependencies {
         updated = verification(self.metadata.read_text(), manifest)
         self.assertIn('group="dev.hyperkit" name="hyperos-ui-core" version="2.3.0"', updated)
         self.assertIn('group="top.yukonga.miuix.kmp" name="miuix-ui-android" version="0.9.5-rc06.1"', updated)
+        self.assertIn('<artifact name="miuix-ui.aar">', updated)
         self.assertEqual(updated, verification(updated, manifest))
 
 
