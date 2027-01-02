@@ -1,5 +1,5 @@
 diff --git a/build-logic/src/main/kotlin/BuildConfig.kt b/build-logic/src/main/kotlin/BuildConfig.kt
-index ac20933b..96c3795a 100644
+index 45f30f75..52958966 100644
 --- a/build-logic/src/main/kotlin/BuildConfig.kt
 +++ b/build-logic/src/main/kotlin/BuildConfig.kt
 @@ -17,12 +17,14 @@ object BuildConfig {
@@ -13,24 +13,24 @@ index ac20933b..96c3795a 100644
  }
  
  fun org.gradle.api.Project.getGitHashShort(): String {
-+    if (!rootDir.resolve(".git").exists()) return "5c732e11"
++    if (!rootDir.resolve(".git").exists()) return "14a5fe7c"
      return providers.exec {
          commandLine("git", "rev-parse", "--short", "HEAD")
      }.standardOutput.asText.get().trim()
 diff --git a/build-logic/src/main/kotlin/module.publication.gradle.kts b/build-logic/src/main/kotlin/module.publication.gradle.kts
-index 3278b86f..50e56df9 100644
+index c0cf76ad..d7abb0bb 100644
 --- a/build-logic/src/main/kotlin/module.publication.gradle.kts
 +++ b/build-logic/src/main/kotlin/module.publication.gradle.kts
-@@ -30,7 +30,7 @@ val versionSuffix = when {
+@@ -10,7 +10,7 @@ plugins {
  }
  
  group = BuildConfig.LIBRARY_ID
--version = "${BuildConfig.LIBRARY_VERSION}$versionSuffix"
-+version = project.findProperty("miuixVersion")?.toString()?.takeIf { it.isNotBlank() } ?: "${BuildConfig.LIBRARY_VERSION}$versionSuffix"
+-version = resolveMiuixVersion()
++version = project.findProperty("miuixVersion")?.toString()?.takeIf { it.isNotBlank() } ?: resolveMiuixVersion()
  
  val publicationExt = extensions.create<MiuixPublicationExtension>("miuixPublication")
  
-@@ -42,7 +42,7 @@ val javadocJar = tasks.register<Jar>("javadocJar") {
+@@ -22,7 +22,7 @@ val javadocJar = tasks.register<Jar>("javadocJar") {
  val projectUrl = "https://github.com/compose-miuix-ui/miuix"
  val githubPackagesUrl = "https://maven.pkg.github.com/compose-miuix-ui/miuix"
  val sonatypePackageUrl = layout.buildDirectory.dir("publishing/mavenCentral")
@@ -59,56 +59,11 @@ index 4335101e..7f5925e2 100644
 +     */
 +    fun unregisterConsumer() {}
  }
-diff --git a/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/BackdropEffects.kt b/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/BackdropEffects.kt
-index fded85fe..3c2034b1 100644
---- a/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/BackdropEffects.kt
-+++ b/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/BackdropEffects.kt
-@@ -10,13 +10,12 @@ import androidx.compose.ui.graphics.RenderEffect
- import androidx.compose.ui.graphics.colorspace.ColorSpaces
- import androidx.compose.ui.util.fastCoerceAtLeast
- import androidx.compose.ui.util.fastCoerceIn
--import top.yukonga.miuix.kmp.blur.internal.BLEND_MODE_SHADER_EXTENDED
--import top.yukonga.miuix.kmp.blur.internal.BLEND_MODE_SHADER_STANDARD
- import top.yukonga.miuix.kmp.blur.internal.BLUR_KERNEL_REACH
- import top.yukonga.miuix.kmp.blur.internal.BLUR_RADIUS_TO_SIGMA
- import top.yukonga.miuix.kmp.blur.internal.PROGRESSIVE_BLUR_MAX_TAP
- import top.yukonga.miuix.kmp.blur.internal.adjustedVarianceForExp
- import top.yukonga.miuix.kmp.blur.internal.adjustedVarianceForScale
-+import top.yukonga.miuix.kmp.blur.internal.buildSpecializedBlendModeShader
- import top.yukonga.miuix.kmp.blur.internal.chain
- import top.yukonga.miuix.kmp.blur.internal.computeProgressiveGradient
- import top.yukonga.miuix.kmp.blur.internal.createBlurEffect
-@@ -330,9 +329,10 @@ internal fun obtainBlendColorsEffect(scope: BackdropEffectScopeImpl, colors: Blu
-     if (cached != null && scope.cachedBlendColors == colors) return cached
- 
-     val needsExtended = colors.needsExtendedBlend()
-+    val modes = colors.blendColors.take(MAX_BLEND_LAYERS).map { it.mode.value }.toSet()
-     val shader = scope.obtainRuntimeShader(
--        if (needsExtended) "MiBlendModesExt" else "MiBlendModesStd",
--        if (needsExtended) BLEND_MODE_SHADER_EXTENDED else BLEND_MODE_SHADER_STANDARD,
-+        "MiBlendModes:${modes.sorted()}",
-+        buildSpecializedBlendModeShader(modes),
-     )
-     shader.setBlendLayerUniforms(scope, colors, needsExtended)
-     return createRuntimeShaderEffect(shader, "child").also {
-@@ -366,9 +366,10 @@ internal fun buildRampBlendColorsEffect(
-     }
-     val needsExtended = colors.needsExtendedBlend()
-     val curveKind = progressiveCurveKind(curve)
-+    val modes = colors.blendColors.take(MAX_BLEND_LAYERS).map { it.mode.value }.toSet()
-     val shader = scope.obtainRuntimeShader(
--        if (needsExtended) "MiBlendModesExtRamp_c$curveKind" else "MiBlendModesStdRamp_c$curveKind",
--        rampBlendModeShader(includeExtended = needsExtended, curveKind = curveKind),
-+        "MiBlendModesRamp_c${curveKind}:${modes.sorted()}",
-+        buildSpecializedBlendModeShader(modes, rampMix = true, curveKind = curveKind),
-     )
-     shader.setBlendLayerUniforms(scope, colors, needsExtended)
-     shader.setFloatUniform("in_gradVec", gradVecX, gradVecY)
 diff --git a/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/DrawBackdropModifier.kt b/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/DrawBackdropModifier.kt
-index afa64e71..a095c2dd 100644
+index 294b1cd4..ec12486a 100644
 --- a/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/DrawBackdropModifier.kt
 +++ b/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/DrawBackdropModifier.kt
-@@ -272,6 +272,7 @@ private class BackdropPipelineElement(
+@@ -271,6 +271,7 @@ private class BackdropPipelineElement(
          node.contentBlendMode = contentBlendMode
          node.progressiveGradient = pipeline.progressiveGradient
          node.enabled = enabled
@@ -116,7 +71,7 @@ index afa64e71..a095c2dd 100644
          if (enabledChanged) {
              if (!enabled) {
                  node.releaseGraphicsLayers()
-@@ -357,6 +358,7 @@ private class DrawBackdropElement(
+@@ -356,6 +357,7 @@ private class DrawBackdropElement(
          node.contentBlendMode = contentBlendMode
          node.progressiveGradient = progressiveGradient
          node.enabled = enabled
@@ -124,7 +79,7 @@ index afa64e71..a095c2dd 100644
          if (enabledChanged) {
              if (!enabled) {
                  node.releaseGraphicsLayers()
-@@ -433,6 +435,15 @@ private class DrawBackdropNode(
+@@ -432,6 +434,15 @@ private class DrawBackdropNode(
  
      private var backdropAncestorsDirty = true
      private var backdropAncestors: MutableList<GraphicsLayer>? = null
@@ -140,7 +95,7 @@ index afa64e71..a095c2dd 100644
  
      override fun invalidateBackdropAncestors() {
          backdropAncestorsDirty = true
-@@ -1674,6 +1685,7 @@ private class DrawBackdropNode(
+@@ -1790,6 +1801,7 @@ private class DrawBackdropNode(
  
      override fun onAttach() {
          backdropAncestorsDirty = true
@@ -148,7 +103,7 @@ index afa64e71..a095c2dd 100644
          if (enabled) observeEffects()
      }
  
-@@ -1801,6 +1813,8 @@ private class DrawBackdropNode(
+@@ -1923,6 +1935,8 @@ private class DrawBackdropNode(
      }
  
      override fun onDetach() {
@@ -274,58 +229,11 @@ index b9855ff8..82abcc06 100644
          backdrop.layerCoordinates = null
          releaseContentLayer()
          activeUnderlay = null
-diff --git a/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/internal/Shaders.kt b/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/internal/Shaders.kt
-index 1db9efd7..85d6b858 100644
---- a/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/internal/Shaders.kt
-+++ b/miuix-blur/src/commonMain/kotlin/top/yukonga/miuix/kmp/blur/internal/Shaders.kt
-@@ -500,6 +500,42 @@ internal fun buildBlendModeShader(
-     )
- }
- 
-+private data class SpecializedBlendShaderKey(
-+    val modes: Set<Int>,
-+    val rampMix: Boolean,
-+    val curveKind: Int,
-+)
-+
-+private val SPECIALIZED_BLEND_SHADER_CACHE = HashMap<SpecializedBlendShaderKey, String>()
-+
-+/** Keeps unused blend branches out of GPU programs on drivers with limited compiler memory. */
-+internal fun buildSpecializedBlendModeShader(modes: Set<Int>, rampMix: Boolean = false, curveKind: Int = 3): String {
-+    val key = SpecializedBlendShaderKey(modes, rampMix, curveKind)
-+    SPECIALIZED_BLEND_SHADER_CACHE[key]?.let { return it }
-+    val includeExtended = modes.any { it >= 100 }
-+    val base = when {
-+        rampMix -> rampBlendModeShader(includeExtended = includeExtended, curveKind = curveKind)
-+        includeExtended -> BLEND_MODE_SHADER_EXTENDED
-+        else -> BLEND_MODE_SHADER_STANDARD
-+    }
-+    return base
-+        .lineSequence()
-+        .mapNotNull { line ->
-+            val dispatch = BLEND_DISPATCH.find(line) ?: return@mapNotNull line
-+            if (dispatch.groupValues[1].toInt() !in modes) return@mapNotNull null
-+            // Independent equality checks preserve the result and do not need a leading else.
-+            line.replace("else if (mode ==", "if (mode ==")
-+        }
-+        .joinToString("\n")
-+        .also { specialized ->
-+            if (SPECIALIZED_BLEND_SHADER_CACHE.size < 64) {
-+                SPECIALIZED_BLEND_SHADER_CACHE[key] = specialized
-+            }
-+        }
-+}
-+
-+private val BLEND_DISPATCH = Regex("(?:else )?if \\(mode == (\\d+)\\)")
-+
- internal val BLEND_MODE_SHADER_STANDARD: String = buildBlendModeShader(includeExtended = false)
- internal val BLEND_MODE_SHADER_EXTENDED: String = buildBlendModeShader(includeExtended = true)
- 
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/Glass.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/Glass.kt
-index 91ae7946..18930124 100644
+index e1eb1ec2..2973f1bb 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/Glass.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/Glass.kt
-@@ -624,7 +624,7 @@ internal fun Modifier.fallbackGlassShadow(
+@@ -708,7 +708,7 @@ internal fun requiresStrokeIsolation(stroke: EdgeStroke?): Boolean = stroke != n
  @Composable
  internal fun dynamicGlassMaterial(
      base: GlassMaterial,
@@ -335,10 +243,10 @@ index 91ae7946..18930124 100644
  ): GlassMaterial = if (MiuixTheme.isDynamicColor) {
      remember(base, tint, alpha) {
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheet.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheet.kt
-index 9d74da20..048ce1c2 100644
+index ef404c92..631fe148 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheet.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheet.kt
-@@ -172,6 +172,7 @@ fun GlassBottomSheet(
+@@ -188,6 +188,7 @@ fun GlassBottomSheet(
      var bodyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
      val sheetSceneBackdrop = if (sheetSurfaceBackdrop != null) {
          rememberLayerBackdrop(
@@ -347,10 +255,10 @@ index 9d74da20..048ce1c2 100644
                  val coords = bodyCoordinates?.takeIf { it.isAttached }
                  with(sheetSurfaceBackdrop) {
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheetSurface.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheetSurface.kt
-index e6abe698..45867fbd 100644
+index b15b805b..a9e39252 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheetSurface.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassBottomSheetSurface.kt
-@@ -52,9 +52,9 @@ object GlassBottomSheetDefaults {
+@@ -53,9 +53,9 @@ object GlassBottomSheetDefaults {
      @Composable
      fun material(): GlassMaterial = dynamicGlassMaterial(
          GlassMaterials.dialogGlass(
@@ -362,7 +270,7 @@ index e6abe698..45867fbd 100644
          alpha = 0.72f,
      )
  
-@@ -62,7 +62,7 @@ object GlassBottomSheetDefaults {
+@@ -63,7 +63,7 @@ object GlassBottomSheetDefaults {
      @Composable
      @ReadOnlyComposable
      fun stroke(): EdgeStroke = GlassEdgeStrokes.forTheme(
@@ -371,7 +279,7 @@ index e6abe698..45867fbd 100644
          light = GlassEdgeStrokes.MiddleLight,
          dark = GlassEdgeStrokes.MiddleDark,
      )
-@@ -80,14 +80,14 @@ object GlassBottomSheetDefaults {
+@@ -81,14 +81,14 @@ object GlassBottomSheetDefaults {
      /** Default material for bottom-sheet header buttons. */
      @Composable
      fun buttonMaterial(): GlassMaterial = dynamicGlassMaterial(
@@ -389,7 +297,7 @@ index e6abe698..45867fbd 100644
          dark = GlassEdgeStrokes.SmallDark,
      )
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDialogSurface.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDialogSurface.kt
-index 75dc696a..318be279 100644
+index f20f8e3a..a67cdccc 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDialogSurface.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDialogSurface.kt
 @@ -32,7 +32,7 @@ object GlassDialogDefaults {
@@ -402,38 +310,39 @@ index 75dc696a..318be279 100644
          alpha = 0.72f,
      )
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDropdownPreference.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDropdownPreference.kt
-index 4404487e..858f9185 100644
+index e1b67a71..135e1a73 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDropdownPreference.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassDropdownPreference.kt
-@@ -83,11 +83,13 @@ fun GlassDropdownPreference(
-     var expanded by remember { mutableStateOf(false) }
-     val mounted = remember { mutableStateOf(false) }
+@@ -295,11 +295,13 @@ private fun GlassDropdownPreferenceImpl(
+     var mounted by remember { mutableStateOf(false) }
+     val popupOpened = remember { booleanArrayOf(false) }
      val anchor = rememberGlassPopupAnchor()
 +    var closingBounds by remember { mutableStateOf<Rect?>(null) }
-     val actualEnabled = enabled && items.isNotEmpty()
+     val actualEnabled = enabled && nonEmptyEntries.isNotEmpty()
      val currentOnExpandedChange by rememberUpdatedState(onExpandedChange)
      val setExpanded: (Boolean) -> Unit = remember {
          { next ->
              if (expanded != next) {
 +                closingBounds = if (next) null else anchor.dropdownValueBounds?.takeUnless { it.isEmpty }
                  expanded = next
-                 if (next) mounted.value = true
-                 currentOnExpandedChange?.invoke(next)
-@@ -154,15 +156,18 @@ fun GlassDropdownPreference(
-         renderInRootScaffold = renderInRootScaffold,
+                 if (next) {
+                     mounted = true
+@@ -382,8 +384,11 @@ private fun GlassDropdownPreferenceImpl(
+         enableTouchBlocking = show,
      ) {
          // Wait for fresh anchor bounds before opening.
 -        val bounds = anchor.dropdownValueBounds
-         val show = expanded && actualEnabled
 -        if (show && bounds == null) return@PopupLayout
 +        val bounds = (if (show) null else closingBounds) ?: anchor.dropdownValueBounds?.takeUnless { it.isEmpty }
 +        if (bounds == null) {
-+            if (!show) LaunchedEffect(Unit) { mounted.value = false }
++            if (!show) LaunchedEffect(Unit) { mounted = false }
 +            return@PopupLayout
 +        }
-         // Full-page dismiss area.
-         Box(modifier = Modifier.fillMaxSize()) {
-             GlassDropdownPopupContent(
+         SideEffect {
+             if (show) popupOpened[0] = true
+         }
+@@ -393,7 +398,7 @@ private fun GlassDropdownPreferenceImpl(
+                 entries = nonEmptyEntries,
                  show = show,
                  onDismissRequest = { setExpanded(false) },
 -                anchorBounds = bounds ?: Rect.Zero,
@@ -442,10 +351,10 @@ index 4404487e..858f9185 100644
                  anchor = anchor,
                  sizing = sizing,
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassFloatingToolbar.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassFloatingToolbar.kt
-index 156d0b5e..4e08caa8 100644
+index ced1c973..09b1dafc 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassFloatingToolbar.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassFloatingToolbar.kt
-@@ -56,7 +56,7 @@ object GlassFloatingToolbarDefaults {
+@@ -54,7 +54,7 @@ object GlassFloatingToolbarDefaults {
  
      @Composable
      @ReadOnlyComposable
@@ -455,10 +364,26 @@ index 156d0b5e..4e08caa8 100644
  
  /**
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassIconDropdownMenu.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassIconDropdownMenu.kt
-index 35226da2..576435c0 100644
+index 612d7909..07deeef4 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassIconDropdownMenu.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassIconDropdownMenu.kt
-@@ -60,6 +60,7 @@ fun BoxScope.GlassIconDropdownMenu(
+@@ -57,6 +57,7 @@ fun BoxScope.GlassIconDropdownMenu(
+     horizontalAlignment: Alignment.Horizontal = Alignment.End,
+     visuals: GlassPopupVisuals = GlassPopupDefaults.visuals(),
+     collapseOnSelection: Boolean = true,
++    onDismissFinished: (() -> Unit)? = null,
+ ) {
+     val entries = remember(entry) { listOf(entry) }
+     GlassIconDropdownMenu(
+@@ -72,6 +73,7 @@ fun BoxScope.GlassIconDropdownMenu(
+         horizontalAlignment = horizontalAlignment,
+         visuals = visuals,
+         collapseOnSelection = collapseOnSelection,
++        onDismissFinished = onDismissFinished,
+     )
+ }
+ 
+@@ -100,6 +102,7 @@ fun BoxScope.GlassIconDropdownMenu(
      horizontalAlignment: Alignment.Horizontal = Alignment.End,
      visuals: GlassPopupVisuals = GlassPopupDefaults.visuals(),
      collapseOnSelection: Boolean = entries.size <= 1,
@@ -466,24 +391,24 @@ index 35226da2..576435c0 100644
  ) {
      var hasOpened by remember { mutableStateOf(show) }
      if (show) hasOpened = true
-@@ -109,6 +110,16 @@ fun BoxScope.GlassIconDropdownMenu(
-                     with(scene) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
+@@ -150,6 +153,16 @@ fun BoxScope.GlassIconDropdownMenu(
+                     with(secondaryBackdrop) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
                      with(primaryBackdrop) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
                  }
 +
 +                override fun registerConsumer() {
-+                    scene.registerConsumer()
++                    secondaryBackdrop.registerConsumer()
 +                    primaryBackdrop.registerConsumer()
 +                }
 +
 +                override fun unregisterConsumer() {
-+                    scene.unregisterConsumer()
++                    secondaryBackdrop.unregisterConsumer()
 +                    primaryBackdrop.unregisterConsumer()
 +                }
              }
          }
-     }
-@@ -136,6 +147,7 @@ fun BoxScope.GlassIconDropdownMenu(
+     } else {
+@@ -178,6 +191,7 @@ fun BoxScope.GlassIconDropdownMenu(
              horizontalAlignment = horizontalAlignment,
              visuals = visuals,
              onMeasured = { primaryWidth = with(density) { it.width.toDp() } },
@@ -492,7 +417,7 @@ index 35226da2..576435c0 100644
              groups.forEachIndexed { groupIndex, entry ->
                  entry.items.forEachIndexed { itemIndex, item ->
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassMotion.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassMotion.kt
-index ebf71104..773d082b 100644
+index c3e94f3b..286c49f7 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassMotion.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassMotion.kt
 @@ -46,23 +46,38 @@ object GlassMotion {
@@ -539,10 +464,10 @@ index ebf71104..773d082b 100644
      /** Spring for the navigation indicator fill entering a press. */
      @Stable
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationBar.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationBar.kt
-index 78addda6..4132f680 100644
+index cd496229..a9405052 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationBar.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationBar.kt
-@@ -162,14 +162,14 @@ object GlassNavigationBarDefaults {
+@@ -176,14 +176,14 @@ object GlassNavigationBarDefaults {
      @Composable
      @ReadOnlyComposable
      fun stroke(): EdgeStroke = GlassEdgeStrokes.forTheme(
@@ -560,10 +485,10 @@ index 78addda6..4132f680 100644
      )
  
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationRail.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationRail.kt
-index 3133530b..c6c7cbfb 100644
+index f96c75f3..73a81822 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationRail.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationRail.kt
-@@ -157,14 +157,14 @@ object GlassNavigationRailDefaults {
+@@ -170,14 +170,14 @@ object GlassNavigationRailDefaults {
      @Composable
      @ReadOnlyComposable
      fun stroke(): EdgeStroke = GlassEdgeStrokes.forTheme(
@@ -581,10 +506,10 @@ index 3133530b..c6c7cbfb 100644
      )
  }
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopup.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopup.kt
-index 63c3ea4d..7641b899 100644
+index 31779a9f..dc5132e4 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopup.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopup.kt
-@@ -157,9 +157,9 @@ object GlassPopupDefaults {
+@@ -163,9 +163,9 @@ object GlassPopupDefaults {
      @Composable
      fun material(): GlassMaterial = dynamicGlassMaterial(
          GlassMaterials.popupViewGlass(
@@ -596,72 +521,11 @@ index 63c3ea4d..7641b899 100644
          alpha = 0.72f,
      )
  
-diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopupSurface.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopupSurface.kt
-index 6fb93925..6de23c42 100644
---- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopupSurface.kt
-+++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopupSurface.kt
-@@ -201,6 +201,7 @@ internal fun GlassPopupSurface(
-     onMeasured: ((Size) -> Unit)? = null,
-     interactive: Boolean = true,
-     scrollable: Boolean = false,
-+    catchOutsideTaps: Boolean = true,
-     content: @Composable ColumnScope.() -> Unit,
- ) {
-     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
-@@ -213,27 +214,29 @@ internal fun GlassPopupSurface(
-     }
-     val windowInfo = LocalWindowInfo.current
-     val hostOrigin = remember { mutableStateOf(Offset.Zero) }
--    Box(
--        modifier = Modifier
--            .fillMaxSize()
--            .pointerInput(Unit) {
--                awaitEachGesture {
--                    val down = awaitFirstDown(requireUnconsumed = false)
--                    down.consume()
--                    while (true) {
--                        val event = awaitPointerEvent(PointerEventPass.Initial)
--                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
--                        // System cancellation is a consumed up event, not an outside release.
--                        val released = change.changedToUp()
--                        change.consume()
--                        if (!change.pressed) {
--                            if (released) currentOnDismissRequest()
--                            break
-+    if (catchOutsideTaps) {
-+        Box(
-+            modifier = Modifier
-+                .fillMaxSize()
-+                .pointerInput(Unit) {
-+                    awaitEachGesture {
-+                        val down = awaitFirstDown(requireUnconsumed = false)
-+                        down.consume()
-+                        while (true) {
-+                            val event = awaitPointerEvent(PointerEventPass.Initial)
-+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-+                            // System cancellation is a consumed up event, not an outside release.
-+                            val released = change.changedToUp()
-+                            change.consume()
-+                            if (!change.pressed) {
-+                                if (released) currentOnDismissRequest()
-+                                break
-+                            }
-                         }
-                     }
--                }
--            },
--    )
-+                },
-+        )
-+    }
- 
-     val density = LocalDensity.current
-     val shadowOutsets = remember(visuals.shadow, density) {
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTabRow.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTabRow.kt
-index bdbaf984..fd944598 100644
+index 54dc0139..48a0a537 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTabRow.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTabRow.kt
-@@ -155,7 +155,7 @@ object GlassTabRowDefaults {
+@@ -160,7 +160,7 @@ object GlassTabRowDefaults {
      @Composable
      fun material(): GlassMaterial = dynamicGlassMaterial(
          GlassMaterials.puredThinGlass(
@@ -670,7 +534,7 @@ index bdbaf984..fd944598 100644
          ),
      )
  
-@@ -734,7 +734,7 @@ object GlassSegmentedTabRowDefaults {
+@@ -740,7 +740,7 @@ object GlassSegmentedTabRowDefaults {
      @Composable
      fun material(): GlassMaterial = dynamicGlassMaterial(
          GlassMaterials.puredThinGlass(
@@ -680,13 +544,13 @@ index bdbaf984..fd944598 100644
      )
  
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBar.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBar.kt
-index a064b356..ec22075d 100644
+index 1e8e63ef..ff73ddd3 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBar.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBar.kt
-@@ -3,7 +3,11 @@
- 
- package top.yukonga.miuix.kmp.glass
- 
+@@ -7,7 +7,11 @@ import androidx.compose.animation.AnimatedVisibility
+ import androidx.compose.animation.EnterExitState
+ import androidx.compose.animation.EnterTransition
+ import androidx.compose.animation.ExitTransition
 +import androidx.compose.animation.core.AnimationState
 +import androidx.compose.animation.core.Spring
  import androidx.compose.animation.core.animateFloat
@@ -695,15 +559,15 @@ index a064b356..ec22075d 100644
  import androidx.compose.animation.core.updateTransition
  import androidx.compose.foundation.background
  import androidx.compose.foundation.layout.Arrangement
-@@ -14,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
- import androidx.compose.foundation.layout.systemBars
+@@ -21,6 +25,7 @@ import androidx.compose.foundation.layout.systemBars
+ import androidx.compose.foundation.layout.windowInsetsPadding
  import androidx.compose.runtime.Composable
  import androidx.compose.runtime.CompositionLocalProvider
 +import androidx.compose.runtime.LaunchedEffect
  import androidx.compose.runtime.ReadOnlyComposable
+ import androidx.compose.runtime.SideEffect
  import androidx.compose.runtime.Stable
- import androidx.compose.runtime.State
-@@ -25,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
+@@ -33,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
  import androidx.compose.runtime.remember
  import androidx.compose.runtime.rememberUpdatedState
  import androidx.compose.runtime.setValue
@@ -711,15 +575,15 @@ index a064b356..ec22075d 100644
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.Modifier
  import androidx.compose.ui.draw.drawBehind
-@@ -53,6 +59,7 @@ import androidx.compose.ui.unit.dp
- import androidx.compose.ui.util.fastCoerceAtLeast
+@@ -66,6 +72,7 @@ import androidx.compose.ui.util.fastCoerceAtLeast
  import androidx.compose.ui.util.fastCoerceIn
  import androidx.compose.ui.util.fastRoundToInt
+ import androidx.compose.ui.zIndex
 +import kotlinx.coroutines.flow.collectLatest
  import top.yukonga.miuix.kmp.basic.ScrollBehavior
  import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
  import top.yukonga.miuix.kmp.basic.TopAppBarLayout
-@@ -76,6 +83,7 @@ import top.yukonga.miuix.kmp.material.GlassStyle
+@@ -91,6 +98,7 @@ import top.yukonga.miuix.kmp.material.internal.InternalGraphicsResourceApi
  import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
  import top.yukonga.miuix.kmp.material.withUnderlayBlur
  import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -727,7 +591,7 @@ index a064b356..ec22075d 100644
  
  /** Default values for [GlassTopAppBar] and [GlassIconButton]. */
  object GlassTopAppBarDefaults {
-@@ -169,7 +177,7 @@ object GlassTopAppBarDefaults {
+@@ -187,7 +195,7 @@ object GlassTopAppBarDefaults {
  
      @Composable
      @ReadOnlyComposable
@@ -736,7 +600,7 @@ index a064b356..ec22075d 100644
  }
  
  /** Starts fading inside the collapsed bar so the title area stays legible while avoiding an opaque shelf. */
-@@ -272,7 +280,7 @@ fun GlassTopAppBar(
+@@ -298,7 +306,7 @@ fun GlassTopAppBar(
  ) {
      val isContentScrolled by remember(scrollBehavior) {
          computedStateOf {
@@ -745,7 +609,7 @@ index a064b356..ec22075d 100644
          }
      }
      GlassTopAppBar(
-@@ -358,6 +366,48 @@ fun GlassTopAppBar(
+@@ -396,6 +404,48 @@ fun GlassTopAppBar(
          label = "glassTopBarMask",
      ) { if (it) 1f else 0f }
      val useCollapseProgress = expandable && scrollBehavior != null
@@ -794,7 +658,7 @@ index a064b356..ec22075d 100644
      val bandProgress: () -> Float = remember(useCollapseProgress, scrollBehavior, maskProgress) {
          if (useCollapseProgress) {
              { scrollBehavior.state.collapsedFraction.fastCoerceIn(0f, 1f) }
-@@ -382,6 +432,7 @@ fun GlassTopAppBar(
+@@ -420,6 +470,7 @@ fun GlassTopAppBar(
      }
      val progressiveBackdrop = if (progressiveBlur && rawBackdrop != null) {
          rememberLayerBackdrop(
@@ -803,7 +667,7 @@ index a064b356..ec22075d 100644
                  val coordinates = backgroundCoordinates?.takeIf { it.isAttached }
                  with(rawBackdrop) { drawBackdrop(this@rememberLayerBackdrop, coordinates) }
 diff --git a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTransformPopup.kt b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTransformPopup.kt
-index 4e3be967..e06ca8ef 100644
+index a759e618..43606d45 100644
 --- a/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTransformPopup.kt
 +++ b/miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTransformPopup.kt
 @@ -4,9 +4,10 @@
@@ -861,14 +725,6 @@ index 4e3be967..e06ca8ef 100644
          }
      }
      val backProgress = rememberGlassPopupBackProgress(
-@@ -871,6 +880,7 @@ fun BoxScope.GlassTransformPopup(
-         onMeasured = onMeasured,
-         interactive = isTransformPopupInteractive(show, stacked),
-         scrollable = true,
-+        catchOutsideTaps = show,
-         content = content,
-     )
- 
 diff --git a/miuix-glass/src/commonTest/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationDragTest.kt b/miuix-glass/src/commonTest/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationDragTest.kt
 index cba4eff7..5044e409 100644
 --- a/miuix-glass/src/commonTest/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationDragTest.kt
@@ -913,7 +769,7 @@ index cba4eff7..5044e409 100644
 +    }
  }
 diff --git a/miuix-glass/src/desktopTest/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBarStateTest.kt b/miuix-glass/src/desktopTest/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBarStateTest.kt
-index 977e40ad..f568ffc1 100644
+index 9f877962..35eff9e3 100644
 --- a/miuix-glass/src/desktopTest/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBarStateTest.kt
 +++ b/miuix-glass/src/desktopTest/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBarStateTest.kt
 @@ -5,14 +5,19 @@ package top.yukonga.miuix.kmp.glass
@@ -936,7 +792,7 @@ index 977e40ad..f568ffc1 100644
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.Modifier
  import androidx.compose.ui.draw.drawBehind
-@@ -31,12 +36,16 @@ import androidx.compose.ui.test.onRoot
+@@ -33,12 +38,16 @@ import androidx.compose.ui.test.performClick
  import androidx.compose.ui.test.performTouchInput
  import androidx.compose.ui.test.v2.runComposeUiTest
  import androidx.compose.ui.unit.dp
@@ -953,7 +809,7 @@ index 977e40ad..f568ffc1 100644
  import top.yukonga.miuix.kmp.utils.overScrollVertical
  import kotlin.math.abs
  import kotlin.test.Test
-@@ -347,4 +356,129 @@ class GlassTopAppBarStateTest {
+@@ -466,4 +475,129 @@ class GlassTopAppBarStateTest {
          runOnIdle { state.overscrollOffset = 0f }
          assertButton(Color.Blue)
      }
@@ -1084,10 +940,10 @@ index 977e40ad..f568ffc1 100644
 +    }
  }
 diff --git a/miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/core/NavDisplay.kt b/miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/core/NavDisplay.kt
-index 68d013e5..09549e08 100644
+index 458548db..7d642a0e 100644
 --- a/miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/core/NavDisplay.kt
 +++ b/miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/core/NavDisplay.kt
-@@ -375,6 +375,7 @@ private fun NavDisplayLayout(
+@@ -398,6 +398,7 @@ private fun NavDisplayLayout(
      transition: NavTransition,
      effects: NavDisplayEffects,
      hostContext: NavTransitionHostContext,
@@ -1095,7 +951,7 @@ index 68d013e5..09549e08 100644
      modifier: Modifier = Modifier,
  ) {
      val presentation = rememberNavPresentation(backStack.lastIndex)
-@@ -523,6 +524,26 @@ private fun NavDisplayLayout(
+@@ -546,6 +547,26 @@ private fun NavDisplayLayout(
      // an older delayed terminal callback making a newer active session appear idle.
      val predictiveBackOwnership = remember { PredictiveBackOwnership() }
      val predictiveBackSessions = remember { mutableMapOf<Long, PredictiveBackSession>() }
@@ -1122,7 +978,7 @@ index 68d013e5..09549e08 100644
      val cancelPredictiveBack: (Long) -> Unit = cancel@{ sessionId ->
          val session = predictiveBackSessions.remove(sessionId) ?: return@cancel
          // A delayed terminal callback from an older session must not settle or release the
-@@ -542,6 +563,7 @@ private fun NavDisplayLayout(
+@@ -565,6 +586,7 @@ private fun NavDisplayLayout(
      }
      PredictiveBackHandlerWithSessions(
          enabled = backStack.size > 1,
@@ -1130,7 +986,7 @@ index 68d013e5..09549e08 100644
          onProgress = { sessionId, events ->
              val session = PredictiveBackSession(ownershipLease = predictiveBackOwnership.acquire())
              predictiveBackSessions[sessionId] = session
-@@ -586,7 +608,7 @@ private fun NavDisplayLayout(
+@@ -609,7 +631,7 @@ private fun NavDisplayLayout(
              if (sessionId == null) {
                  // A bare completion (Desktop ESC / programmatic back) is discrete and must commit
                  // regardless of any pointer-dismiss gesture currently stored in presentation.
@@ -1139,7 +995,7 @@ index 68d013e5..09549e08 100644
                  return@commit
              }
              val session = predictiveBackSessions[sessionId] ?: return@commit
-@@ -606,7 +628,7 @@ private fun NavDisplayLayout(
+@@ -629,7 +651,7 @@ private fun NavDisplayLayout(
                  // gesture left the float mid-flight. The gesture context stays frozen through the
                  // settle and is cleared when the leaving entry unloads.
                  try {
@@ -1148,7 +1004,7 @@ index 68d013e5..09549e08 100644
                  } finally {
                      predictiveBackOwnership.release(session.ownershipLease)
                  }
-@@ -695,7 +717,6 @@ private fun NavDisplayLayout(
+@@ -718,7 +740,6 @@ private fun NavDisplayLayout(
      val density = LocalDensity.current
  
      val externalGestureOwnershipProvider = remember(predictiveBackOwnership) { { predictiveBackOwnership.generation } }
@@ -1156,7 +1012,7 @@ index 68d013e5..09549e08 100644
      val onCancelSwipe = remember { {} }
      val onSwipeGesture = remember(presentation) { { g: NavGesture? -> presentation.gesture = g } }
  
-@@ -730,7 +751,7 @@ private fun NavDisplayLayout(
+@@ -753,7 +774,7 @@ private fun NavDisplayLayout(
                  motion = topMotion,
                  settleSink = presentation,
                  externalGestureOwnership = externalGestureOwnershipProvider,
@@ -1165,7 +1021,7 @@ index 68d013e5..09549e08 100644
                  onCancel = onCancelSwipe,
                  onGesture = onSwipeGesture,
              ),
-@@ -781,10 +802,9 @@ private fun NavDisplayLayout(
+@@ -804,10 +825,9 @@ private fun NavDisplayLayout(
              }
          }
  
@@ -1179,7 +1035,7 @@ index 68d013e5..09549e08 100644
  
          visibleEntries.fastForEach { entry ->
              key(entry.contentKey) {
-@@ -808,7 +828,7 @@ private fun NavDisplayLayout(
+@@ -831,7 +851,7 @@ private fun NavDisplayLayout(
                      val upperEntry = renderEntries.firstOrNull { indexByContentKey[it.contentKey] == entryIndex + 1 }
                      val upperTransition = upperEntry?.transitionOrNull() ?: transition
  
@@ -1188,7 +1044,7 @@ index 68d013e5..09549e08 100644
                          // Fullscreen dim scrim UNDER the top-most visible layer (reference shell
                          // behavior): it must cover the entering page AND the backdrop revealed
                          // around it when a card-style transition scales layers down — a scrim
-@@ -1105,6 +1125,8 @@ private fun NavEntryHost(
+@@ -1131,6 +1151,8 @@ private fun NavEntryHost(
   * @param onBack callback for a system/predictive back; defaults to popping the last entry.
   * @param transition the global default [NavTransition]; per-route overrides win.
   * @param effects orthogonal visual effects (corner clip / dim / input blocking).
@@ -1197,7 +1053,7 @@ index 68d013e5..09549e08 100644
   * @param content the route-registration DSL block.
   */
  @Composable
-@@ -1114,6 +1136,7 @@ fun NavDisplay(
+@@ -1140,6 +1162,7 @@ fun NavDisplay(
      onBack: () -> Unit = { backStack.removeLastOrNull() },
      transition: NavTransition = NavTransitions.MiuixDefault,
      effects: NavDisplayEffects = NavDisplayEffects(),
@@ -1205,7 +1061,7 @@ index 68d013e5..09549e08 100644
      content: NavEntryBuilder.() -> Unit,
  ) {
      val registrations = remember(content) { NavEntryBuilder().apply(content).buildRegistrations() }
-@@ -1126,6 +1149,7 @@ fun NavDisplay(
+@@ -1152,6 +1175,7 @@ fun NavDisplay(
          transition = transition,
          effects = effects,
          sourceTransition = registrations::transitionFor,
@@ -1213,7 +1069,7 @@ index 68d013e5..09549e08 100644
      )
  }
  
-@@ -1137,6 +1161,7 @@ fun NavDisplay(
+@@ -1163,6 +1187,7 @@ fun NavDisplay(
   * @param onBack callback for a system/predictive back; defaults to [NavController.pop].
   * @param transition the global default [NavTransition]; per-route overrides win.
   * @param effects orthogonal visual effects.
@@ -1221,7 +1077,7 @@ index 68d013e5..09549e08 100644
   * @param content the route-registration DSL block.
   */
  @Composable
-@@ -1147,6 +1172,7 @@ fun NavDisplay(
+@@ -1173,6 +1198,7 @@ fun NavDisplay(
      onBack: () -> Unit = { navController.pop() },
      transition: NavTransition = NavTransitions.MiuixDefault,
      effects: NavDisplayEffects = NavDisplayEffects(),
@@ -1229,7 +1085,7 @@ index 68d013e5..09549e08 100644
      content: NavEntryBuilder.() -> Unit,
  ) {
      NavDisplay(
-@@ -1155,6 +1181,7 @@ fun NavDisplay(
+@@ -1181,6 +1207,7 @@ fun NavDisplay(
          onBack = onBack,
          transition = transition,
          effects = effects,
@@ -1237,7 +1093,7 @@ index 68d013e5..09549e08 100644
          content = content,
      )
  }
-@@ -1171,6 +1198,7 @@ fun NavDisplay(
+@@ -1197,6 +1224,7 @@ fun NavDisplay(
   * @param onBack callback for a system/predictive back; defaults to popping the last entry.
   * @param transition the global default [NavTransition]; per-route overrides win.
   * @param effects orthogonal visual effects.
@@ -1245,7 +1101,7 @@ index 68d013e5..09549e08 100644
   */
  @Composable
  internal fun NavDisplay(
-@@ -1180,6 +1208,7 @@ internal fun NavDisplay(
+@@ -1206,6 +1234,7 @@ internal fun NavDisplay(
      onBack: () -> Unit = { backStack.removeLastOrNull() },
      transition: NavTransition = NavTransitions.MiuixDefault,
      effects: NavDisplayEffects = NavDisplayEffects(),
@@ -1253,7 +1109,7 @@ index 68d013e5..09549e08 100644
      sourceTransition: ((NavKey, NavTransition) -> NavTransition?)? = null,
  ) {
      require(backStack.isNotEmpty()) { "NavDisplay back stack cannot be empty" }
-@@ -1211,6 +1240,7 @@ internal fun NavDisplay(
+@@ -1237,6 +1266,7 @@ internal fun NavDisplay(
              transition = boundTransition,
              effects = effects,
              hostContext = hostContext,
@@ -1347,64 +1203,7 @@ index b9eaec83..d5553589 100644
              currentOnCommit(null)
 diff --git a/miuix-nav/src/desktopTest/kotlin/top/yukonga/miuix/kmp/nav/core/NavInterruptedScrimTest.kt b/miuix-nav/src/desktopTest/kotlin/top/yukonga/miuix/kmp/nav/core/NavInterruptedScrimTest.kt
 new file mode 100644
-index 00000000..5861e9cc
---- /dev/null
-+++ b/miuix-nav/src/desktopTest/kotlin/top/yukonga/miuix/kmp/nav/core/NavInterruptedScrimTest.kt
-@@ -0,0 +1,54 @@
-+// Copyright 2026, compose-miuix-ui contributors
-+// SPDX-License-Identifier: Apache-2.0
-+
-+package top.yukonga.miuix.kmp.nav.core
-+
-+import androidx.compose.foundation.background
-+import androidx.compose.foundation.layout.Box
-+import androidx.compose.foundation.layout.fillMaxSize
-+import androidx.compose.ui.Modifier
-+import androidx.compose.ui.graphics.Color
-+import androidx.compose.ui.graphics.toPixelMap
-+import androidx.compose.ui.test.ExperimentalTestApi
-+import androidx.compose.ui.test.captureToImage
-+import androidx.compose.ui.test.onRoot
-+import androidx.compose.ui.test.v2.runComposeUiTest
-+import kotlin.test.Test
-+import kotlin.test.assertTrue
-+
-+private data object ScrimHome : NavKey
-+private data object ScrimFirst : NavKey
-+private data object ScrimSecond : NavKey
-+
-+@OptIn(ExperimentalTestApi::class)
-+class NavInterruptedScrimTest {
-+    @Test
-+    fun interruptedPopNeverDoublesTheNativeDim() = runComposeUiTest {
-+        mainClock.autoAdvance = false
-+        val stack = navBackStackOf(ScrimHome)
-+        setContent {
-+            NavDisplay(
-+                backStack = stack,
-+                effects = NavDisplayEffects(enableCornerClip = false, dimAmount = 0.5f, backdropColor = Color.White),
-+            ) {
-+                entry<ScrimHome> { Box(Modifier.fillMaxSize().background(Color.White)) }
-+                entry<ScrimFirst> { Box(Modifier.fillMaxSize().background(Color.White)) }
-+                entry<ScrimSecond> { Box(Modifier.fillMaxSize().background(Color.White)) }
-+            }
-+        }
-+        mainClock.advanceTimeBy(64)
-+        stack.add(ScrimFirst)
-+        mainClock.advanceTimeBy(800)
-+        stack.removeAt(stack.lastIndex)
-+        mainClock.advanceTimeBy(80)
-+        stack.add(ScrimSecond)
-+        repeat(25) {
-+            mainClock.advanceTimeBy(16)
-+            val pixels = onRoot().captureToImage().toPixelMap()
-+            // All pages are white. With the native 0.5 cap, no exposed page pixel
-+            // can become darker than one black scrim, regardless of motion timing.
-+            val pixel = pixels[1, pixels.height / 2]
-+            assertTrue(pixel.red >= 0.49f, "duplicate dim during interrupted navigation: $pixel")
-+        }
-+    }
-+}
+index 00000000..e69de29b
 diff --git a/miuix-nav/src/desktopTest/kotlin/top/yukonga/miuix/kmp/nav/gesture/NavSwipeScrollConflictTest.kt b/miuix-nav/src/desktopTest/kotlin/top/yukonga/miuix/kmp/nav/gesture/NavSwipeScrollConflictTest.kt
 index e52830c2..45b722ff 100644
 --- a/miuix-nav/src/desktopTest/kotlin/top/yukonga/miuix/kmp/nav/gesture/NavSwipeScrollConflictTest.kt
@@ -1463,13 +1262,14 @@ index e52830c2..45b722ff 100644
      fun secondPointerAfterClaimCancelsInsteadOfCommitting() = runComposeUiTest {
          var commits = 0
 diff --git a/miuix-ui/build.gradle.kts b/miuix-ui/build.gradle.kts
-index 8ded7a7c..e052a203 100644
+index 4d051bdb..995fd1b3 100644
 --- a/miuix-ui/build.gradle.kts
 +++ b/miuix-ui/build.gradle.kts
-@@ -123,6 +123,3 @@ tasks.matching { it.name == "generateBaselineProfile" }.configureEach {
+@@ -121,7 +121,3 @@ val convertBaselineProfile =
+ tasks.matching { it.name == "generateBaselineProfile" }.configureEach {
      finalizedBy(convertBaselineProfile)
  }
- 
+-
 -dependencies {
 -    baselineProfile(projects.baselineprofile)
 -}
@@ -1927,89 +1727,11 @@ index a070608b..731c9ec7 100644
  }
  
  /**
-diff --git a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/BottomSheetContentLayout.kt b/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/BottomSheetContentLayout.kt
-index 306ca445..b429af38 100644
---- a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/BottomSheetContentLayout.kt
-+++ b/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/BottomSheetContentLayout.kt
-@@ -295,7 +295,9 @@ internal fun BottomSheetContentLayout(
-             } else {
-                 null
-             }
--            val exitMs = if (dragOffsetY.value > 0f) {
-+            // The settle spring can cross zero while the sheet is still visible.
-+            val draggedOffScreen = sheetHeight > 0f && dragOffsetY.value >= sheetHeight
-+            val exitMs = if (draggedOffScreen) {
-                 0
-             } else if (offScreenTarget != null) {
-                 findExitThresholdMillis(
-@@ -308,8 +310,7 @@ internal fun BottomSheetContentLayout(
-                 null
-             }
-             val dimJob = launch { dimProgress.animateTo(0f, motionAtStart.dimExitSpec(exitMs)) }
--            if (dragOffsetY.value > 0f) {
--                // Sheet already dragged off-screen — snap immediately
-+            if (draggedOffScreen) {
-                 animationProgress.snapTo(0f)
-             } else if (offScreenTarget != null) {
-                 val slideJob = launch {
 diff --git a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/DialogContentLayout.kt b/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/DialogContentLayout.kt
-index a836de70..24e847a9 100644
+index 796e58d1..80e038f9 100644
 --- a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/DialogContentLayout.kt
 +++ b/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/layout/DialogContentLayout.kt
-@@ -6,6 +6,7 @@ package top.yukonga.miuix.kmp.layout
- import androidx.compose.animation.core.Animatable
- import androidx.compose.animation.core.animate
- import androidx.compose.animation.core.tween
-+import androidx.compose.foundation.focusGroup
- import androidx.compose.foundation.gestures.detectTapGestures
- import androidx.compose.foundation.layout.Box
- import androidx.compose.foundation.layout.Column
-@@ -37,10 +38,12 @@ import androidx.compose.runtime.mutableStateOf
- import androidx.compose.runtime.remember
- import androidx.compose.runtime.rememberCoroutineScope
- import androidx.compose.runtime.rememberUpdatedState
-+import androidx.compose.runtime.setValue
- import androidx.compose.runtime.snapshotFlow
- import androidx.compose.ui.Alignment
- import androidx.compose.ui.Modifier
- import androidx.compose.ui.draw.drawBehind
-+import androidx.compose.ui.focus.onFocusChanged
- import androidx.compose.ui.graphics.Color
- import androidx.compose.ui.graphics.graphicsLayer
- import androidx.compose.ui.input.pointer.pointerInput
-@@ -148,7 +151,6 @@ internal fun DialogContentLayout(
-     val backProgress = remember { Animatable(0f) }
-     val dimAlpha = remember { mutableFloatStateOf(1f) }
-     val imeInsets = WindowInsets.ime
--    val keyboardController = LocalSoftwareKeyboardController.current
-     val isLargeScreen = largeScreen ?: DialogDefaults.isLargeScreen()
- 
-     LaunchedEffect(show) {
-@@ -174,9 +176,6 @@ internal fun DialogContentLayout(
-             enterSettled.value = true
-         } else {
-             if (!internalVisible.value) return@LaunchedEffect
--            if (imeInsets.getBottom(density) > 0) {
--                keyboardController?.hide()
--            }
-             val exitSpec = motionAtStart.exitSpec(largeScreen = largeAtStart, interrupted = !enterSettled.value)
-             val offScreenTarget = if (!largeAtStart && dialogHeightPx.intValue > 0) {
-                 val insetBottom = if (defaultWindowInsetsPadding) {
-@@ -279,6 +278,13 @@ internal fun DialogContentLayout(
-     }
- 
-     popupHost(internalVisible.value) {
-+        var hasFocus by remember { mutableStateOf(false) }
-+        val keyboard = LocalSoftwareKeyboardController.current
-+        LaunchedEffect(show) {
-+            // Retain the editor's input connection throughout the exit, as in Miuix.
-+            // A dialog that handed focus to another editor must leave its keyboard alone.
-+            if (!show && hasFocus) keyboard?.hide()
-+        }
-         val navigationEventState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
-         NavigationBackHandler(
-             state = navigationEventState,
-@@ -289,12 +295,17 @@ internal fun DialogContentLayout(
+@@ -286,12 +286,17 @@ internal fun DialogContentLayout(
              onBackCompleted = { requestDismiss() },
          )
  
@@ -2028,15 +1750,6 @@ index a836de70..24e847a9 100644
                          transitionState is NavigationEventTransitionState.InProgress &&
                          transitionState.direction == NavigationEventTransitionState.TRANSITIONING_BACK
                      ) {
-@@ -332,7 +343,7 @@ internal fun DialogContentLayout(
-             dialogWidthPx = dialogWidthPx,
-             onDismissRequest = requestDismiss,
-             isLargeScreen = isLargeScreen,
--            modifier = modifier,
-+            modifier = modifier.onFocusChanged { hasFocus = it.hasFocus }.focusGroup(),
-             topInset = topInset,
-             maxWidth = maxWidth,
-             cornerRadius = cornerRadius,
 diff --git a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/overlay/OverlayDialog.kt b/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/overlay/OverlayDialog.kt
 index 2b6de63e..3bf061d1 100644
 --- a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/overlay/OverlayDialog.kt
@@ -2468,58 +2181,15 @@ index 6eb1416d..49fd7f6a 100644
  @Composable
  internal fun rememberMiuixIndication(
      color: Color,
-diff --git a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/MiuixPopupUtils.kt b/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/MiuixPopupUtils.kt
-index 091c02c3..e4bf17d6 100644
---- a/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/MiuixPopupUtils.kt
-+++ b/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/MiuixPopupUtils.kt
-@@ -17,9 +17,7 @@ import androidx.compose.animation.slideInVertically
- import androidx.compose.animation.slideOutVertically
- import androidx.compose.foundation.background
- import androidx.compose.foundation.layout.Box
--import androidx.compose.foundation.layout.WindowInsets
- import androidx.compose.foundation.layout.fillMaxSize
--import androidx.compose.foundation.layout.ime
- import androidx.compose.runtime.Composable
- import androidx.compose.runtime.DisposableEffect
- import androidx.compose.runtime.LaunchedEffect
-@@ -38,8 +36,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
- import androidx.compose.ui.Modifier
- import androidx.compose.ui.draw.drawBehind
- import androidx.compose.ui.input.pointer.pointerInput
--import androidx.compose.ui.platform.LocalDensity
--import androidx.compose.ui.platform.LocalSoftwareKeyboardController
- import androidx.compose.ui.platform.LocalWindowInfo
- import androidx.compose.ui.unit.dp
- import androidx.compose.ui.zIndex
-@@ -316,10 +312,6 @@ class MiuixPopupUtils {
-             val visibleState = remember { MutableTransitionState(false) }
-             var pendingOpen by remember { mutableStateOf(false) }
-             var lastTarget by remember { mutableStateOf(false) }
--            val keyboardController = LocalSoftwareKeyboardController.current
--            val density = LocalDensity.current
--            val imeInsets = WindowInsets.ime
--
-             LaunchedEffect(dialogState.showState.value) {
-                 val newTarget = dialogState.showState.value
-                 if (newTarget) {
-@@ -329,9 +321,6 @@ class MiuixPopupUtils {
-                         visibleState.targetState = true
-                     }
-                 } else {
--                    if (imeInsets.getBottom(density) > 0) {
--                        keyboardController?.hide()
--                    }
-                     pendingOpen = false
-                     visibleState.targetState = false
-                 }
 diff --git a/settings.gradle.kts b/settings.gradle.kts
-index b56a592b..e29e7287 100644
+index b56a592b..afc164a3 100644
 --- a/settings.gradle.kts
 +++ b/settings.gradle.kts
-@@ -53,14 +53,3 @@ include(":miuix-icons-symbol")
+@@ -52,15 +52,3 @@ include(":miuix-squircle")
+ include(":miuix-icons-symbol")
  include(":miuix-nav")
  include(":miuix-window")
- 
+-
 -include(":example:shared")
 -include(":example:android")
 -include(":example:desktop")

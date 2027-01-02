@@ -1,7 +1,7 @@
-# Component review for 2.3.1
+# Component review for 2.4.0
 
-This stable release bundles `dev.hyperkit:hyperos-ui-*:2.3.1` together with
-the consolidated patched Android build of Miuix (`top.yukonga.miuix.kmp:*:0.9.5-rc06.2`).
+This stable release bundles `dev.hyperkit:hyperos-ui-*:2.4.0` together with
+the consolidated patched Android build of Miuix (`top.yukonga.miuix.kmp:*:0.9.5-rc08.1`).
 This report covers the supported Kotlin surface, excluding implementation details
 under vendor.
 
@@ -13,13 +13,16 @@ does not establish visual parity.
 ## Reference and scope
 
 The source review used HyperLPA at be3674b, including its application-level
-wrappers, and the Miuix example and library at 5c732e11. This candidate now
-bundles a consolidated patched Android build of Miuix 0.9.5-rc06 (`0.9.5-rc06.1`)
-in `third_party/patches/miuix-hyperkit.patch`, combining the Miuix fixes shared
-across HyperLPA, WaEnhancer and HyperOS-Tweaks (backdrop consumer gating, OS4
-glass surfaces and dropdown exit, focus-aware dialog keyboard ownership,
-locked-dialog Back handling, single-scrim interrupted navigation, multi-finger
-swipe-dismiss cancellation, pull-to-refresh controls and plain-text motion hooks).
+wrappers, and the Miuix example and library at 14a5fe7c (`v0.9.5-rc08`). This release
+bundles a consolidated patched Android build of Miuix 0.9.5-rc08 (`0.9.5-rc08.1`)
+in `third_party/patches/miuix-hyperkit.patch`, retiring upstream-merged hunks
+(Adreno 830 specialized glass blend shaders, rebound bottom-sheet dismissal,
+focus-aware dialog keyboard hiding, popup exit touch release, and dropdown
+stickiness) while retaining HyperKit's backdrop consumer gating, OS4 glass
+settled-theme defaults and dropdown dismissal callbacks, programmatic
+`GlassTopAppBar` scroll collapse, locked-dialog Back handling, single-scrim
+interrupted navigation, multi-finger swipe-dismiss cancellation, pull-to-refresh
+controls, animated theme colors, and plain-text motion hooks.
 The checks below describe test coverage and gaps. A physical device side-by-side
 comparison remains open until tested interactively on the Redmi K90.
 
@@ -75,12 +78,17 @@ against patched Miuix APIs.
   passed with 0 errors. Six installer tests passed. The signed release APK
   (`2.3.0-rc.1`) was installed and verified on the Redmi K90.
 
-- HyperLPA signed arm64-v8a release (`app.hyperlpa` 0.1.9) running on HyperKit
-  + bundled patched Miuix `0.9.5-rc06.1` (with its local Miuix fork removed)
-  was verified interactively on the Redmi K90 with parity matching the previous
-  local Miuix fork.
+- HyperLPA debug arm64-v8a build (`app.hyperlpa.debug`) running on HyperKit
+  `2.4.0` + bundled patched Miuix `0.9.5-rc08.1` passed `:app:testDebugUnitTest`,
+  `:app:assembleDebug`, `:app:compileDebugAndroidTestKotlin`, and `:app:lintDebug`
+  (0 errors), and was verified interactively on Redmi K90 (`2510DRK44C`, OS4,
+  Skia Vulkan): onboarding, GlassDropdownPreference, Profiles scrolling with
+  progressive top-bar blur, Notifications (`Messages`), Settings, and the
+  Appearance editor (`GlassShape(20.dp, extension = 1f)`). Measured `gfxinfo`
+  across 6,632 frames showed 0.29% jank, 6 ms p50 frame time (2 ms p50 GPU),
+  and zero `VK_ERROR_DEVICE_LOST` or crashes.
 
-Core, motion, overlay, and test components are promoted to Stable for `2.3.0`.
+Core, motion, overlay, and test components are promoted to Stable for `2.4.0`.
 Optional full-screen modules (`hyperos-ui-screens`) remain Experimental pending
 dedicated screen-level adoption review per consumer app.
 

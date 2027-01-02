@@ -9,8 +9,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 MIUIX_DIR = ROOT / "third_party" / "miuix"
-VERSION = "2.3.1"
-MIUIX_VERSION = "0.9.5-rc06.2"
+VERSION = "2.4.0"
+MIUIX_VERSION = "0.9.5-rc08.1"
 RELEASE_DIR = ROOT / ("build/preview" if "-" in VERSION else "artifacts/release")
 MAVEN_DIR = RELEASE_DIR / "maven"
 MODULES = [

@@ -18,7 +18,7 @@ rootProject.name = "HyperKit"
 
 val miuixSource = file("third_party/miuix")
 val miuixPatch = file("third_party/patches/miuix-hyperkit.patch")
-val miuixRevision = "5c732e1181e5d7d1d19b36fcd1c93fdc6cc5014e"
+val miuixRevision = "14a5fe7c8f897f65f3041bc3348b19a1b7fc89cd"
 val manifestFile = file("third_party/miuix-source.sha256")
 
 fun verifyPatchedMiuix(): String? {

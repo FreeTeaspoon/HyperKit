@@ -61,7 +61,7 @@ import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -328,7 +328,7 @@ fun HyperBottomSheet(
     if (!mounted) return
     val scroll = rememberScrollState()
     val closeLabel = stringResource(android.R.string.cancel)
-    val closePainter = rememberSymbolPainter(MiuixIcons.Symbol.Close1)
+    val closePainter = rememberSymbolPainter(MiuixIcons.Symbol.Close)
     GlassBottomSheet(
         show = show,
         onDismissRequest = onDismissRequest,
@@ -422,7 +422,7 @@ fun HyperSearchOverlay(
     val searchListState = rememberLazyListState()
     val blurEnabled = LocalHyperBlurEnabled.current
     val searchIcon = remember { MiuixIcons.Symbol.Search.toImageVector() }
-    val closeIcon = remember { MiuixIcons.Symbol.Close1.toImageVector() }
+    val closeIcon = remember { MiuixIcons.Symbol.Close.toImageVector() }
     val barSpace = GlassSearchOverlayDefaults.BarHeight + GlassSearchOverlayDefaults.VerticalPadding * 2
     GlassSearchOverlay(
         expanded = expanded,

@@ -64,7 +64,7 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.glassPress
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Bluetooth
-import top.yukonga.miuix.kmp.icon.symbol.Error1
+import top.yukonga.miuix.kmp.icon.symbol.ErrorBold
 import top.yukonga.miuix.kmp.icon.symbol.NoContent
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
@@ -359,7 +359,7 @@ fun HyperErrorState(
     title: String,
     message: String = "",
     modifier: Modifier = Modifier,
-    icon: VariableSymbol = MiuixIcons.Symbol.Error1,
+    icon: VariableSymbol = MiuixIcons.Symbol.ErrorBold,
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
 ) {

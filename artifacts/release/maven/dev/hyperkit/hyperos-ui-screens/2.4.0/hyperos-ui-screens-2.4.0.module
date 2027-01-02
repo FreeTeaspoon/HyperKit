@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.hyperkit",
+    "module": "hyperos-ui-screens",
+    "version": "2.4.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "dev.hyperkit",
+          "module": "hyperos-ui-core",
+          "version": {
+            "requires": "2.4.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "hyperos-ui-screens-2.4.0.aar",
+          "url": "hyperos-ui-screens-2.4.0.aar",
+          "size": 536050,
+          "sha512": "465dcab4d59dc2d68e258136e34dae0b12e614be42519e3f2f73a574d70f0f705bd622a15eecd3b716f01a6f76bd83656844d24de7d856af77215a1c36bc15bc",
+          "sha256": "f805219d4ce59f191f093114d1c2137644448941ea0f2294594c385e638d6006",
+          "sha1": "a91febe18c7a3fe304fed572cbedb6a81f7efe67",
+          "md5": "b70b52a3033d72001cabe2f6c78143e3"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "dev.hyperkit",
+          "module": "hyperos-ui-core",
+          "version": {
+            "requires": "2.4.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "hyperos-ui-screens-2.4.0.aar",
+          "url": "hyperos-ui-screens-2.4.0.aar",
+          "size": 536050,
+          "sha512": "465dcab4d59dc2d68e258136e34dae0b12e614be42519e3f2f73a574d70f0f705bd622a15eecd3b716f01a6f76bd83656844d24de7d856af77215a1c36bc15bc",
+          "sha256": "f805219d4ce59f191f093114d1c2137644448941ea0f2294594c385e638d6006",
+          "sha1": "a91febe18c7a3fe304fed572cbedb6a81f7efe67",
+          "md5": "b70b52a3033d72001cabe2f6c78143e3"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "hyperos-ui-screens-2.4.0-sources.jar",
+          "url": "hyperos-ui-screens-2.4.0-sources.jar",
+          "size": 102929,
+          "sha512": "82f4d667f14c93e7265b9ee509db28016c681b00b4adf285d1355556787cc605fe305db77eaa57ee49196301dacb8e03a3dfe482b35e038dc18661c1a22f2af2",
+          "sha256": "8c0748cdfafd6fe3adc769a154205bebae996823608dcc4fb7b4fb97b1153f4e",
+          "sha1": "5f5d9738806077aaa4db6be052364972d47466c1",
+          "md5": "18935a446d85fc0400a2c9ba6a22122a"
+        }
+      ]
+    }
+  ]
+}

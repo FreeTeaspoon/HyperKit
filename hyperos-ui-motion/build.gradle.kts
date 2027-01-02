@@ -27,7 +27,7 @@ android {
     }
 }
 
-val miuixVersion = "0.9.5-rc06.2"
+val miuixVersion = "0.9.5-rc08.1"
 
 dependencies {
     api("androidx.compose.foundation:foundation:1.13.0")

@@ -8,7 +8,7 @@ plugins {
 
 allprojects {
     group = "dev.hyperkit"
-    version = "2.3.1"
+    version = "2.4.0"
 }
 
 // A source archive should be independent of empty package directories left by local refactors.

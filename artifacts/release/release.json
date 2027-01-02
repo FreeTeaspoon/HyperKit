@@ -1,5 +1,5 @@
 {
-  "version": "2.3.1",
+  "version": "2.4.0",
   "groupId": "dev.hyperkit",
   "artifacts": [
     "hyperos-ui-motion",
@@ -8,7 +8,7 @@
     "hyperos-ui-mod",
     "hyperos-ui-test"
   ],
-  "miuixVersion": "0.9.5-rc06.2",
+  "miuixVersion": "0.9.5-rc08.1",
   "miuixGroupId": "top.yukonga.miuix.kmp",
   "miuixArtifacts": [
     "miuix-core",
@@ -22,721 +22,721 @@
     "miuix-preference"
   ],
   "files": {
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1-sources.jar": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0-sources.jar": {
       "size": 17049,
-      "sha256": "a1ed1aa009b6add77cb2220afcafaba231543c1568c07747698c8ec9b50414ac"
+      "sha256": "015610cf604e1f709e4b4d7e15a67d3c426c0f716d55fe6818fab660d5a068b7"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1-sources.jar.md5": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0-sources.jar.md5": {
       "size": 32,
-      "sha256": "30c5b00a7713133d2513c420815371b155ea55b46645318d862992776ec62157"
+      "sha256": "90eab5ccfc2973038499fc40596a96d59cc710e0cf6393175a7df6ac9685d3dd"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1-sources.jar.sha1": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0-sources.jar.sha1": {
       "size": 40,
-      "sha256": "650f08f765fde98ec3e8e4c37b2d9ac0becd6a76fd3010f5ddb7b45a66b8fee6"
+      "sha256": "703ae98268f19b682c8ff32559b416685cffd369d30cb61cdbcecf01fcbc9cf5"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1-sources.jar.sha256": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0-sources.jar.sha256": {
       "size": 64,
-      "sha256": "4fd3da9f40ab0cab6daf81d51d89f9ecdb5150feb39a74e830d15840568b52b2"
+      "sha256": "29cd8359aed800b057a87c3d8b5700b43b6a06b08a613bd6f7c8b7fa503418f2"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1-sources.jar.sha512": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0-sources.jar.sha512": {
       "size": 128,
-      "sha256": "4c565038c3a26d03c24ba580bdcc5da722189852b539ad14b3a9187ae4bace5f"
+      "sha256": "07e60e5fb76913e91d2bbc0b2bd31b3164af21bf1fd91cc490bb3bc8aaf22d02"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.aar": {
-      "size": 177916,
-      "sha256": "3e27f7d6f7cccebac00c65d6afbd4a1f4eefbcb9e47e6931be0f92e37a7d1ce5"
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.aar": {
+      "size": 177883,
+      "sha256": "655ba8bd1a10b2742d3997c87e8e68e2e65ca2b6744d3a97ff8c11766b96ed7b"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.aar.md5": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.aar.md5": {
       "size": 32,
-      "sha256": "7e378ecf28e8aafc3821b69a258438012ed08a59128fe04f98099cbe1a19b77c"
+      "sha256": "38448b5c3272b8304cc75263b286887aebf909cc17f065b2beae4f1af21c54ad"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.aar.sha1": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.aar.sha1": {
       "size": 40,
-      "sha256": "d7587344338a3244b689ac81ff6082cc1ab3319fdc7c7f16a8c83dd32ab80fa2"
+      "sha256": "0b7755ca4c480dca7895bc3e5181660151e7061b453a49b6515463490927199a"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.aar.sha256": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.aar.sha256": {
       "size": 64,
-      "sha256": "36dbc2dcb075c4eba999063b7661e7af5290f0ea37e64e7d1fe0b30739ae38e6"
+      "sha256": "8a5d109a162a0f5cbd1d7134527552c88ced58c3af064317812f74960c6426da"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.aar.sha512": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.aar.sha512": {
       "size": 128,
-      "sha256": "9a24e1f9094ab3cfdae59a63986066c2cee9d86b54e1fbf19649fc23e9c4d346"
+      "sha256": "8ffd7a1b3dea66e1a8a5d675722f2cfc904bbc46d97ec7ceae694e5de8c2ab94"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.module": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.module": {
       "size": 6235,
-      "sha256": "013547bbab64fc117760fadd6bf88018491efb76762a6eb9b5ca50707fab0f6c"
+      "sha256": "b5e31efb4c506ebcf9c7f6d84c4a89a4c685c84cdbde9e5763942a76cc05310d"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.module.md5": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.module.md5": {
       "size": 32,
-      "sha256": "5a5e9546bf3ed61c1ee78e15e43607eb840b9183eae2f2f5a642c1403992d779"
+      "sha256": "c186da48b65c62c338e8beaa2ba623cd6e212cf98a393ad421a57c3429b0a6e2"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.module.sha1": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.module.sha1": {
       "size": 40,
-      "sha256": "79a644f26355b094d890eba11bb48b206980cfb1e6e3c8f33f893c7f0690a13d"
+      "sha256": "5d39c1914caaee8e93600cca93e9bce476c98778ff44e9d7200c7ec05b3f5287"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.module.sha256": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.module.sha256": {
       "size": 64,
-      "sha256": "466bbc175f157888ff8e4d613e76609002cf7c010b57cf760935a32c0687ef47"
+      "sha256": "4e0da395627834479789f5ac70da7ffe241819815baa696fcdab68cc36a9ebbd"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.module.sha512": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.module.sha512": {
       "size": 128,
-      "sha256": "5c648574b436fab0f4ed9ecd724fae3cc58f2a92fcf9c59cc618284ba42121ab"
+      "sha256": "7878c0d687b274f1b316393213d7bba42525ce18ed0728d35faa85da3c59b2f3"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.pom": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.pom": {
       "size": 2952,
-      "sha256": "9bf31c7cbb40a73adfca68457d494893345cfbba7fef6e6c15bb6c3badf63e71"
+      "sha256": "d4764b64d079d0ade4e1e3dc0cb3d359e541f6d1b8a1bde2386bb09698bd821b"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.pom.md5": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.pom.md5": {
       "size": 32,
-      "sha256": "ef4ea3ca3796c765ff80e3fd23d8bad1230b6f5f38905b5a8c79c04da8cbd589"
+      "sha256": "f55ede41e7399280790a08e577e53b6b0094b2b1c74dfd9864e2620b693a57cf"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.pom.sha1": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.pom.sha1": {
       "size": 40,
-      "sha256": "83591338730bf58655cdae5293bae11a1af2a21396093d8fb70e905e287f2aaf"
+      "sha256": "76bf79a09062562d465e9e62b401d1de5534e14d2546e64b45a758136f6e1b17"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.pom.sha256": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.pom.sha256": {
       "size": 64,
-      "sha256": "27c01d202368acc9f1db218d01d6f0bd612b6552f41e951f3b8c3deaf4115c44"
+      "sha256": "6504450fb4682b54bbf28affe92884da3cbb185d922c2358c6a2de0468cc4ebe"
     },
-    "dev/hyperkit/hyperos-ui-core/2.3.1/hyperos-ui-core-2.3.1.pom.sha512": {
+    "dev/hyperkit/hyperos-ui-core/2.4.0/hyperos-ui-core-2.4.0.pom.sha512": {
       "size": 128,
-      "sha256": "6260bc958771053ee7bd3469a5a67a23783d47a333d4fccc39b3e78e780b0e38"
+      "sha256": "8412bca3dec3d1fdd85fa4b74416287b92bbf76a60b9cb473261d6bb67dafac8"
     },
     "dev/hyperkit/hyperos-ui-core/maven-metadata.xml": {
       "size": 334,
-      "sha256": "dbcc576b6fd4740b21f1bff61780e7295190b9fb696e07d7713861b0654ce54b"
+      "sha256": "33d7952d8b8d3ab12d731c444aa8c3283d0de3d3777f3a0761300e803fa1c6d5"
     },
     "dev/hyperkit/hyperos-ui-core/maven-metadata.xml.md5": {
       "size": 32,
-      "sha256": "cbf4541a0fef757a53a9874b43afe6d7a6a62ba3dd5106dc44727eaebce44656"
+      "sha256": "33550b092e09fc695131a25eab61270912d02449b8a4416a6625b71ebdc559a0"
     },
     "dev/hyperkit/hyperos-ui-core/maven-metadata.xml.sha1": {
       "size": 40,
-      "sha256": "d5c3a2248da5d882ebc283979d5245183d9d8a56c9310268c576c30c8288fa91"
+      "sha256": "21c14ae67b70203f71dac3632f97d90150a424d37ffc11e384ba919501969bb7"
     },
     "dev/hyperkit/hyperos-ui-core/maven-metadata.xml.sha256": {
       "size": 64,
-      "sha256": "237238823927b32c9eb7406937e1c3cb4d1c736f8546315cdc9bfe891d98a19d"
+      "sha256": "aaed734ce3887a731414b41dc4475761a863da7d6a6d1e6ecc69964aab39dbd8"
     },
     "dev/hyperkit/hyperos-ui-core/maven-metadata.xml.sha512": {
       "size": 128,
-      "sha256": "730a3aed5fe68e7549e48a1f4e211fb9ce5c7e06708b96ea76e6ff0e450d06fa"
+      "sha256": "69bf49fb44933bbfa83e6c3bb9015891a4450e6dee282976f5163e7ccd73bef8"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1-sources.jar": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0-sources.jar": {
       "size": 1816,
       "sha256": "0225d2f06c566b2ed08ce7a5139241f5025b2dc970701079e52434c211715a44"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1-sources.jar.md5": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0-sources.jar.md5": {
       "size": 32,
       "sha256": "66bf0f9166ebb62cd6fc316cd8fb39cf77227beac9111b870ef8229ae2cc24e6"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1-sources.jar.sha1": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0-sources.jar.sha1": {
       "size": 40,
       "sha256": "d4c08ff68a7338e28eceb4104bec513ab757e88ef586f00f5bc553ec13d23541"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1-sources.jar.sha256": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0-sources.jar.sha256": {
       "size": 64,
       "sha256": "9b22d71936c326fe6a55e5b16bdb5038b0fe587aa7b5ee8fee5d0d2887acec78"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1-sources.jar.sha512": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0-sources.jar.sha512": {
       "size": 128,
       "sha256": "fa14ba4a206c002b19ba1d26d20705a95145c94af439c39c0826d5f3d73c6436"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.aar": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.aar": {
       "size": 11647,
       "sha256": "606b47c5e786c611c31dff3057327e8ae642065f4f66f46a633bcdfb10e8b12e"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.aar.md5": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.aar.md5": {
       "size": 32,
       "sha256": "6878c4d0b5a79d8d07303265f33b5fe8ad5e2fd320b99c75b139ecbbbc4ea656"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.aar.sha1": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.aar.sha1": {
       "size": 40,
       "sha256": "bcc019aced9c9ab81e20fb49d3c6729f38fab5885f420bd5176f72caaae79b6f"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.aar.sha256": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.aar.sha256": {
       "size": 64,
       "sha256": "c4041932211d835f95d95fbc9139e7e42b3bf95c2f370b8d1d4205c560b83f8f"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.aar.sha512": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.aar.sha512": {
       "size": 128,
       "sha256": "4b5e60d1a7629da52d702d86b54bf9f51e695b95c38a94ad0e4de94fe76da14c"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.module": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.module": {
       "size": 3763,
-      "sha256": "eba127aa19d7b7efc2d0f2cc7eea076755fd1b8e4d18f2720e69c03da9679691"
+      "sha256": "953f97b3cb4117939704eb64b8ecfa2423bd175f1b7a89250ee5311e54df95be"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.module.md5": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.module.md5": {
       "size": 32,
-      "sha256": "2a78142fa60ebe74628e3de9fad223b50b68fe89c5829ccdb107c5e7dbdb3dec"
+      "sha256": "9126556c62d75506edc4610f036b9927388decd9ca7b61a48e77c602f8c8f564"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.module.sha1": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.module.sha1": {
       "size": 40,
-      "sha256": "983ec55862802851d9863f21e56ecee67ec6f0560fa34385eb59ff3aa6aef53a"
+      "sha256": "8b00b247e6de2ca9db9731441631ea3acfb77861c7e9f4774e7dd752c43975ba"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.module.sha256": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.module.sha256": {
       "size": 64,
-      "sha256": "6eb48f58fa6baf466c3f6a403b2bfce4b81365f22f14ca46b7077402a3d8d7bc"
+      "sha256": "d7ba65b821cfba9688085f270e2f171f43068cef9f8a209c0c141e8dfb52c4ac"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.module.sha512": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.module.sha512": {
       "size": 128,
-      "sha256": "24a2ea9f420b985a8d4b6bcf06a4d645f8a601b8980dc7202607238887f94ad7"
+      "sha256": "42777fb2ccd5ec6c5496ea9ef059ca59524760c56789c6c15146fc8cf1db77ae"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.pom": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.pom": {
       "size": 1594,
-      "sha256": "4177eaedff57bf12e46b11bb04a6b611a9f5fb7122930bf85d5cbefb9ff89d95"
+      "sha256": "88a00009532c1432d358b9b97075bb9db401fd454a1167456b1e32433409331b"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.pom.md5": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.pom.md5": {
       "size": 32,
-      "sha256": "db202995989f42df2715b54a6002da16134129a678584b625217023a1f9cc8e4"
+      "sha256": "d48ce8cbc4cda41e55a979807b53a1107926e9415e2b449ab4f18fffc7fef2ba"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.pom.sha1": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.pom.sha1": {
       "size": 40,
-      "sha256": "1d78bf8cd230e9a2301fdae50c3893711490130ea67590ae0df64aaf192ebf1e"
+      "sha256": "f9d654f5e7686f5d2a56a6c2b3912b0f7659b5ca96c9f99c429b28b7977dc19e"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.pom.sha256": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.pom.sha256": {
       "size": 64,
-      "sha256": "308d33656a0b3bed22e3c0ad21f5eb56dd89b4fad23b0eb3f692e1253dc68bbf"
+      "sha256": "61f6543cac69d011cdb4db2e5d9db38dac62d2f12ee6a879c829b06e9366614c"
     },
-    "dev/hyperkit/hyperos-ui-mod/2.3.1/hyperos-ui-mod-2.3.1.pom.sha512": {
+    "dev/hyperkit/hyperos-ui-mod/2.4.0/hyperos-ui-mod-2.4.0.pom.sha512": {
       "size": 128,
-      "sha256": "c476e443dcc83416e3f453e505b11ecbfb2037988d6ec0d392ba2b097fcfa8d8"
+      "sha256": "a99b1fb75a50f66cf4c159a77ead16133c760a01e0d28773db9b255f6d89c71f"
     },
     "dev/hyperkit/hyperos-ui-mod/maven-metadata.xml": {
       "size": 333,
-      "sha256": "d9657da63be5a6c194ad832e09e42e9ae61a41c30cd9e048841b3cb672ef5d63"
+      "sha256": "3df4d69d793c8d9bc1654e106e62f25149fc9034fde0a412eedeb03dc1102537"
     },
     "dev/hyperkit/hyperos-ui-mod/maven-metadata.xml.md5": {
       "size": 32,
-      "sha256": "28331518e0aed79e608e06a23ea5668d148f1df11ec23dbbaa026cd8b7984c64"
+      "sha256": "7f79c25874e27485aee75229fba9f4e3ecff263eaf635e446a94051015d07ac8"
     },
     "dev/hyperkit/hyperos-ui-mod/maven-metadata.xml.sha1": {
       "size": 40,
-      "sha256": "764f93fac6272a8c1d89568c7850369882a6cde63ac656d7307085642c66bb36"
+      "sha256": "1460f7b4c694a59d47be49fd7c91655d24aa03fbffc3fe4a2826105f1fc75fa2"
     },
     "dev/hyperkit/hyperos-ui-mod/maven-metadata.xml.sha256": {
       "size": 64,
-      "sha256": "c546c42eeec1fc68b60d79f9f6e479e350db088aabe0b4466aee2e905d690321"
+      "sha256": "d11a96408cec91a9be2679b62deba3dcccf2209a7172db778bc4edd96a843039"
     },
     "dev/hyperkit/hyperos-ui-mod/maven-metadata.xml.sha512": {
       "size": 128,
-      "sha256": "09d55091753e8db084d71d269d64b2a4871473ba40a3ffc4c14bea6bdf4ec842"
+      "sha256": "dcb1ccdbf7a0ea490098c0b327211e8f308ce3c40adc98e15b82650a39c96c51"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1-sources.jar": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0-sources.jar": {
       "size": 11216,
       "sha256": "9191920c08f8629e0e35580362e1878d25d5ea1eac000c717ffc303fd0103f8f"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1-sources.jar.md5": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0-sources.jar.md5": {
       "size": 32,
       "sha256": "d6a9754022ed5ad4da514a57d7601e38a4ef1647d6b620aca21490f89bc76345"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1-sources.jar.sha1": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0-sources.jar.sha1": {
       "size": 40,
       "sha256": "fbed87d55396d9c80a097b7f6e23efec475e39209ace8b421ece316dcafd7d4e"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1-sources.jar.sha256": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0-sources.jar.sha256": {
       "size": 64,
       "sha256": "76fa4d9a317963dc60bd8f90882a83040a483a985c06d67dede03d6f76617cb8"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1-sources.jar.sha512": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0-sources.jar.sha512": {
       "size": 128,
       "sha256": "400f172d94c81311f668744668a616c6d2ef403057ee9c3c61e42869de18218c"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.aar": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.aar": {
       "size": 112504,
       "sha256": "906c49b1c5f11b6a4db72b99cd73592ef12d5600424ab924ba1b03b200d92869"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.aar.md5": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.aar.md5": {
       "size": 32,
       "sha256": "a33e18a83c334ddf72adff012a7e7e6b08675043d54d97d58062760588bc2970"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.aar.sha1": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.aar.sha1": {
       "size": 40,
       "sha256": "2f1a3dc1b0a61f0a7815390c9da4a1320b426b124cf4d74107af37d27ff9a3a7"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.aar.sha256": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.aar.sha256": {
       "size": 64,
       "sha256": "6425ad4627a7e62cf64e3ff0fa74448f14f11bb646d5f9f006db5269035dd44a"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.aar.sha512": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.aar.sha512": {
       "size": 128,
       "sha256": "78ba10c9c721bd701d184ad32193a0e0f680340496604a5acf538a04930b36ed"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.module": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.module": {
       "size": 4515,
-      "sha256": "3ca47193e5435d9ed52c5da25da35809112a0b15b9aa5241c926ea81930872ea"
+      "sha256": "dafe0881223f325aff4fa46f6f2767f71785bc559b0150806c991f2078de0e1b"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.module.md5": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.module.md5": {
       "size": 32,
-      "sha256": "dc49f3e017acf77a3bc5cfd228bba0d94e59dd0a38149cd31af7feef61ebb4d6"
+      "sha256": "9ea6947f862ab6255970667d365d2d1691a796d07d0918924941f961321b0643"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.module.sha1": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.module.sha1": {
       "size": 40,
-      "sha256": "7efd56a047c6804b2373a288c02c674a7c645a0b23a0309ff860097b1213cbf2"
+      "sha256": "45be5f4c5860901e58b3d26568cdbd9d46daf0aaf16acddaba939f840516908f"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.module.sha256": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.module.sha256": {
       "size": 64,
-      "sha256": "38f356c6cd7cfd41bcc9a460de1858f724b45b332cc2ae9da1d1302f2cb2f5ca"
+      "sha256": "a4f98f9a08c2bc40c941425dbef8e9190e119b5bba9f3024c51dc8a00ebfa320"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.module.sha512": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.module.sha512": {
       "size": 128,
-      "sha256": "604ae2e5cfb8ce5e2e62ea24fa71013d2dc69a680f40a1c1b05971de4ae53b0d"
+      "sha256": "ad7632b38840ad20069b81b265d2e15c148127d27fe9f93cf78aeb852a797e0a"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.pom": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.pom": {
       "size": 1997,
-      "sha256": "6cb91562ae1ac314760550ec92acc83ab233380430a3456fabe0982aed07bf23"
+      "sha256": "83f5878b1765fda22b96e21ad9d2882665a74a3d669442a504aff82d2f9bc8b5"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.pom.md5": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.pom.md5": {
       "size": 32,
-      "sha256": "faedefd3a8519e5e3198746471c1ef48e84261fd10f1724c86feae2babf5062b"
+      "sha256": "47baae8b9299430063bbdeaaaf7df323580553ac6a512aacbe1809f929775930"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.pom.sha1": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.pom.sha1": {
       "size": 40,
-      "sha256": "7f7b9694e500f27e091bdc06a7c73fa0b318e97654a3d492a546ab6b3be0c1dc"
+      "sha256": "1ffb855ba9336f5e5717c77fa4a11c71d01b9ee5a89b23109bb63bf5b1063854"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.pom.sha256": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.pom.sha256": {
       "size": 64,
-      "sha256": "e0557cdc441aeca88e7227463a82e011db27cda6ae4049b2b8fa68f112bc4a76"
+      "sha256": "1fdfbd4ded39736f18761d52b4ee02abfcdabcc13c28856044a41bbde8d8f607"
     },
-    "dev/hyperkit/hyperos-ui-motion/2.3.1/hyperos-ui-motion-2.3.1.pom.sha512": {
+    "dev/hyperkit/hyperos-ui-motion/2.4.0/hyperos-ui-motion-2.4.0.pom.sha512": {
       "size": 128,
-      "sha256": "aaa67b7d7f39ac7efa68d08d95876a7d78cb85180dd900b34988191ba8ddf5dc"
+      "sha256": "1228392ad55b92432efd1b485b71d65e1308d01396b29da158e70d8ec3f7a298"
     },
     "dev/hyperkit/hyperos-ui-motion/maven-metadata.xml": {
       "size": 336,
-      "sha256": "80c390bfaba9349a5a0a052edd5ceb6bdfd4d6e53be147702361210272d1e02a"
+      "sha256": "4a88ab679bcdf0581b8319c2afc4bfaa4ce316c79877bc428a91af37ffadd860"
     },
     "dev/hyperkit/hyperos-ui-motion/maven-metadata.xml.md5": {
       "size": 32,
-      "sha256": "a5b9dc4569eaef2e6682329acb96dcdb5902a284107854c8dc34b3b5d5baaea8"
+      "sha256": "0226b9bff8395a4a60c76f1749d649c151dbe8bb2c89340300bf6b5105067b2a"
     },
     "dev/hyperkit/hyperos-ui-motion/maven-metadata.xml.sha1": {
       "size": 40,
-      "sha256": "31212a422ea1c196c1fa9657855c2e2edec41f8395e67e7a4e062dfe48b46e54"
+      "sha256": "7f1b87d6860626544e99e1a0d4a2640cab99cc0873d375f99506369c51f756cc"
     },
     "dev/hyperkit/hyperos-ui-motion/maven-metadata.xml.sha256": {
       "size": 64,
-      "sha256": "0432e64c00541355bcd569ec1e7515c27931021b4d6fff778920939c9ed6d33e"
+      "sha256": "ed2608a788e788f83b4aa40bb7072a9ebcec3b2e0dc117dadfd7ee5a63888798"
     },
     "dev/hyperkit/hyperos-ui-motion/maven-metadata.xml.sha512": {
       "size": 128,
-      "sha256": "c40046020cfa435f5153fe70fd4b05614994533fb2555406a6f50c38b8db771c"
+      "sha256": "e26d1090a2c61763cf9a71c2a9237ed2b581d8b549d9a7a5ca2cd9330ed64442"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1-sources.jar": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0-sources.jar": {
       "size": 102929,
       "sha256": "8c0748cdfafd6fe3adc769a154205bebae996823608dcc4fb7b4fb97b1153f4e"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1-sources.jar.md5": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0-sources.jar.md5": {
       "size": 32,
       "sha256": "8a198c90108a20271863b9c4c6051d2c690d6328f9f1254fa87e5fbb97fcd2bf"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1-sources.jar.sha1": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0-sources.jar.sha1": {
       "size": 40,
       "sha256": "22e87c1e3b36d3b78d10c46e63ebb6223fbb289c44ad450f6023b74f6a00b06a"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1-sources.jar.sha256": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0-sources.jar.sha256": {
       "size": 64,
       "sha256": "29aacb8308655fd8eca1c6fefe938f3fff04e75ffddb62784505be470419c15f"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1-sources.jar.sha512": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0-sources.jar.sha512": {
       "size": 128,
       "sha256": "352a3e5bc5470f039b3a0475e5cde014690622f17e41bb105128d171cb01e97c"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.aar": {
-      "size": 536044,
-      "sha256": "5dba0364ad4bc23097a4175a26ea006043e500852c29f59d2dd948ff95b3e9ec"
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.aar": {
+      "size": 536050,
+      "sha256": "f805219d4ce59f191f093114d1c2137644448941ea0f2294594c385e638d6006"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.aar.md5": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.aar.md5": {
       "size": 32,
-      "sha256": "fa1779c45d8acf0a6f22aedcdca8ca387e0a805aa7d24e027539ff556d75c904"
+      "sha256": "bee4c4bbd4781728750eb4fda47e181a445422b30f7f5564b13f1be9dcd48f10"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.aar.sha1": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.aar.sha1": {
       "size": 40,
-      "sha256": "7d2cbd0ff5564a5e2cbd02ee87d25a27c58541faa6a19ed997d61983d5579ab7"
+      "sha256": "3fd2bdc252a3cabd9fae36251fd2564cb2d9496cf828df54abdff826f4725e66"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.aar.sha256": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.aar.sha256": {
       "size": 64,
-      "sha256": "721a4e973395ad09be45b5c4c4eff91d8aeb8cfa8e057d1b6cb06fc2f1f694ed"
+      "sha256": "dce05e02ebdf840bc790a557074dee6960702a1f03ef7279deaea8f9dbbb900b"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.aar.sha512": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.aar.sha512": {
       "size": 128,
-      "sha256": "8e82517a46ba50671e51383205c20d814d4aae1902fad8cd42e67504b6d855ef"
+      "sha256": "00e783a27eee1f2f8b55c44b8f1465fe6d86ac742fb732b14c1fc2b57501f6e7"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.module": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.module": {
       "size": 3453,
-      "sha256": "77bbf9ec188ad69ebdc775771c43a9c885c733647878b7b0a62311ff303b9bb9"
+      "sha256": "ea68e80c067fd16c420aa80d9bceb2658d56a8d934458c07b9198d877d4d700d"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.module.md5": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.module.md5": {
       "size": 32,
-      "sha256": "fd0d1ecafc6ee8dbc83e2c6c67995b13ea6a7b7fc0eace96ebb0a201fa3586ef"
+      "sha256": "5ea5431d71dc468fba24785565a558590c1e8aeb8057a388b4ce904af9384534"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.module.sha1": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.module.sha1": {
       "size": 40,
-      "sha256": "a85ce630403efe8c14682bc7bc4a48e8bf61b6e611c4137e9b3baffcad28c932"
+      "sha256": "2a2cd406d09bfee5c770e877bda639134a7db7fa330d23ea81091a3aacfbec45"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.module.sha256": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.module.sha256": {
       "size": 64,
-      "sha256": "e6a4dae4b5dac4b23a3ae7b2b39f4d81568173d28c1d15b9c345121855dc7469"
+      "sha256": "c43dcca32b2ce415097e16a1af85c115c05cf31a2f5b8f3871e842b29daa5d83"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.module.sha512": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.module.sha512": {
       "size": 128,
-      "sha256": "50961fc5951c00887add4c19de3a21ff2a6846118ef6bdf050c61b97947c567e"
+      "sha256": "3dfa73ffe1e30d844249ab1e0771729f859e90354e19dd1afd0d52e049c1ed44"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.pom": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.pom": {
       "size": 1409,
-      "sha256": "93acb4e33b6648139bf7620daaea591f59511944d2a128855730894f3868a705"
+      "sha256": "a58336389e673067ff87ae91273caae1806b3f2594e2255c2311432cc3ed00de"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.pom.md5": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.pom.md5": {
       "size": 32,
-      "sha256": "93041bf62e43f42fe44b683d26eab99c0af7a5044da7722d2a3bfc3ea2691079"
+      "sha256": "bb0446d47bc665df079ecc2099d8277f45d7abf6062ab60100adab758e819435"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.pom.sha1": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.pom.sha1": {
       "size": 40,
-      "sha256": "306a00b87f5eaf29407e54ce7099777259fe6a1e187f3f57810f1bf6e409a1e5"
+      "sha256": "6084e8c1a1b184f5d6f8ddbf8f11f4060351b00249720ce51ef509a858b30009"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.pom.sha256": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.pom.sha256": {
       "size": 64,
-      "sha256": "358686cec29870e3b26c0356da433a87f3e5aeff077fadab21b9fa5b0dcf0ef6"
+      "sha256": "92219e1f8afb8225e7d1073b64d1d66297601954683d9d9159b35524d566cf22"
     },
-    "dev/hyperkit/hyperos-ui-screens/2.3.1/hyperos-ui-screens-2.3.1.pom.sha512": {
+    "dev/hyperkit/hyperos-ui-screens/2.4.0/hyperos-ui-screens-2.4.0.pom.sha512": {
       "size": 128,
-      "sha256": "a02c4b8c069ce0e008a7d3b32ff87f56e5f046821e2804514d866291bb8666ab"
+      "sha256": "54b1a044c6c5339653fae8b21782a8898692edec41c8f99a71e314099d5847fc"
     },
     "dev/hyperkit/hyperos-ui-screens/maven-metadata.xml": {
       "size": 337,
-      "sha256": "ef9ef42607fdd8347a079d1a2c7b76598454a4a254c0c54684cd33dccca03eac"
+      "sha256": "52a2e1fce81e741cdd3fe030e2e7476160cd0b781280879339c498c9cb98ac4b"
     },
     "dev/hyperkit/hyperos-ui-screens/maven-metadata.xml.md5": {
       "size": 32,
-      "sha256": "26a6a0e24e7bea25b0b827534762cd62edc7e658559422a6d4f83cadc0722bf6"
+      "sha256": "3ab97d3d528008d53f7113264a2901fecbc882bb1a047e16163c78d1c914757f"
     },
     "dev/hyperkit/hyperos-ui-screens/maven-metadata.xml.sha1": {
       "size": 40,
-      "sha256": "cdf91e45a05714a530100ea71c1b0d528302af55aed5d0a96d66ae7cb25e384e"
+      "sha256": "b8e11c3758cf97b9dba06314e72f1e14ffb2960abb02516b9d88f29b6eac355c"
     },
     "dev/hyperkit/hyperos-ui-screens/maven-metadata.xml.sha256": {
       "size": 64,
-      "sha256": "3197768ad6b63002cdda1d3da847367231c38f38116bf302d5d2c038a8b8c544"
+      "sha256": "cba40b1b02ff83db9dd5a90c31240195ece0b44e78444be25f3eebe6c3252807"
     },
     "dev/hyperkit/hyperos-ui-screens/maven-metadata.xml.sha512": {
       "size": 128,
-      "sha256": "38303e0bf598ef999d1ed915650d772e85c11bcb816e3c456cba950a9efd21b5"
+      "sha256": "ba36edf3c61eafe8973eeb3aa0d9a8422aa1089e6e3eb67aa188839ecce2f469"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1-sources.jar": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0-sources.jar": {
       "size": 1785,
       "sha256": "add522b3beda3ce0a2e07e08a403bea91eb29694214be321a60119eba2b75dc8"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1-sources.jar.md5": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0-sources.jar.md5": {
       "size": 32,
       "sha256": "bd04b66b03330ed5916794d7579eb74dc3a68ebe95f140fe561817646f491fc8"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1-sources.jar.sha1": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0-sources.jar.sha1": {
       "size": 40,
       "sha256": "13f24d2c02ae226fbb36e3aaf88beb21a3f4161910a5079cb76a6d7833a47e31"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1-sources.jar.sha256": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0-sources.jar.sha256": {
       "size": 64,
       "sha256": "e2320224a60d825f7894efce3e82de3e9229cb64199189aa7b879ca43ca4dffc"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1-sources.jar.sha512": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0-sources.jar.sha512": {
       "size": 128,
       "sha256": "739b8ed09fcba67ec33ca43af4ff4f7425c2a0bd82c89e8f19bfa31d6a673bd7"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.aar": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.aar": {
       "size": 6695,
       "sha256": "1cc65653b7b06ebc1fe6a7b292c3a31b56330526868904a52828233a0fb1537d"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.aar.md5": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.aar.md5": {
       "size": 32,
       "sha256": "4bf4fb9473980ae60d9c360716e7615f8d988884af4aada756a74b9ba7f8986b"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.aar.sha1": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.aar.sha1": {
       "size": 40,
       "sha256": "d96727c6612ac1f59067f9da67f48b7bb1d94595160d9e08c7bac1d8cf13ea36"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.aar.sha256": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.aar.sha256": {
       "size": 64,
       "sha256": "148a764141ca5d4c685a70580d88620a0ee0514c97d5b931b5dbfc967d9f6133"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.aar.sha512": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.aar.sha512": {
       "size": 128,
       "sha256": "744d47dd109028d775155f13009add95af9e077f9b226ae6048d7428d39a64dd"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.module": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.module": {
       "size": 3732,
-      "sha256": "125e40f5296c38247a284b52968fb93c3f71835a95b863b2898c5c611138bb3a"
+      "sha256": "131d8d5eaa1a8ab88f1625c2b3dacb7e285f1c90cbccd1c4cdfa22161436ce6d"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.module.md5": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.module.md5": {
       "size": 32,
-      "sha256": "b86b7e8479e538c3b9dbca8e105115334dfd7ad9af9ed0b237eebc26d592e69e"
+      "sha256": "bcf104eddd89801db6cb3b910b3738d859429cbc595a4dd9b7545976476a3923"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.module.sha1": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.module.sha1": {
       "size": 40,
-      "sha256": "80f3a3bd1235fe404cbde1b46443a9e6a4077db474af4595a210722dba4b79cb"
+      "sha256": "a8e8273ba17e2c5f1f84a18df7e4885227ee6d0fadf7e7e66bdefdf015768a26"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.module.sha256": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.module.sha256": {
       "size": 64,
-      "sha256": "ec28e7df553a7f4795d4bfff2c0bccfbcc8a6c6d52b1cba24dc69358beff5fbb"
+      "sha256": "39398e8f7757efe46c793ed6ea98aaedf941cbe76467405f58a100da1c18466b"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.module.sha512": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.module.sha512": {
       "size": 128,
-      "sha256": "b95f6a028eb581e69b2367e5a8187dc2b3c2ce2e77a5b864fb8cf5537f204830"
+      "sha256": "23a5be511fa23aa50eb41f8e0b462ea5dc855312eb23a2a0f4a005547a798eb2"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.pom": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.pom": {
       "size": 1577,
-      "sha256": "5e7a52f7b41fc8b8bde5c0836e6a674b559a82a01fae9517a3d2fd107bb3ec4e"
+      "sha256": "1eae46b996c67fd03057e34071b3d65bff601f3ee6164d8e9553a4d11b32bec8"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.pom.md5": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.pom.md5": {
       "size": 32,
-      "sha256": "43c2d30edcb1580e88eae6a2d32e929828c62c6d09365a97ff585eef062dc2ac"
+      "sha256": "168d75c298fcdc79d244b1e413dfe4b14c9263a365d0de5907f8a5e3bff6f398"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.pom.sha1": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.pom.sha1": {
       "size": 40,
-      "sha256": "08c94801bebfaca455238efee11f032da25781c7176fde29ab9a1b1d198cb7db"
+      "sha256": "0cc5fe50923e2c85ad5c92dc9d2dd785e8f4f9c32e658d7352f80cda324b347a"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.pom.sha256": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.pom.sha256": {
       "size": 64,
-      "sha256": "f7885434bd93bd27a47a54f565220d8790b286bcbe4288a4d26391341a4b7184"
+      "sha256": "3ce98919de53928018e9c5151060ea02ebc19036d9b2767206066b2c76253008"
     },
-    "dev/hyperkit/hyperos-ui-test/2.3.1/hyperos-ui-test-2.3.1.pom.sha512": {
+    "dev/hyperkit/hyperos-ui-test/2.4.0/hyperos-ui-test-2.4.0.pom.sha512": {
       "size": 128,
-      "sha256": "91dd871b53193fca295894dc67a290bae9186b1fbf1e0c94410405539fd0844b"
+      "sha256": "e4cc323992a48dc27e919bc07af96f123504c2f4c9cecfaf2b938950ead7b41d"
     },
     "dev/hyperkit/hyperos-ui-test/maven-metadata.xml": {
       "size": 334,
-      "sha256": "71cf492f0d744099de7904b1f9c98972be216d27ca9521596df1d483692d3df4"
+      "sha256": "af1560cadbfa1019d30ca0f8bf8e54710689a836822c382088b89a83d2b6f4ad"
     },
     "dev/hyperkit/hyperos-ui-test/maven-metadata.xml.md5": {
       "size": 32,
-      "sha256": "01dca3f7ed84a5aefd4863fb9da06e58e44e3b80bc2a42c57f91c52d9c1b6984"
+      "sha256": "073c888dd5755fcb7d0d7bd98f9342d67c149cefd282deaefff68fcf31b0dbc8"
     },
     "dev/hyperkit/hyperos-ui-test/maven-metadata.xml.sha1": {
       "size": 40,
-      "sha256": "253ba87145b020b1f847b1f40bd4f846014056a12bd9c2c0f88586670f97498f"
+      "sha256": "c2fac42a3cb25b0b485b6abd90ad36a95afeece0bbc10f6debe76b4ae8369238"
     },
     "dev/hyperkit/hyperos-ui-test/maven-metadata.xml.sha256": {
       "size": 64,
-      "sha256": "8b2bf3b950a940ce4eaa370a52875b52891cc997bfaec2e75e4fcbb58b11de3c"
+      "sha256": "3977c0cbcdc2a8b90af307864bf0e6c58383781db1bb877b4ba7f8eb7fc319ff"
     },
     "dev/hyperkit/hyperos-ui-test/maven-metadata.xml.sha512": {
       "size": 128,
-      "sha256": "fe8e4ef73b3e278b3e8c7681fef047d2ed3d6f3d0b6b6bb02f3f8e9b96e9f2e0"
+      "sha256": "5f3af1f6f40da7a73341701fac892c94398cafe9052000f20201865ad40889d2"
     },
-    "top/yukonga/miuix/kmp/miuix-blur/0.9.5-rc06.2/miuix-blur-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-blur/0.9.5-rc08.1/miuix-blur-0.9.5-rc08.1.module": {
       "size": 2122,
-      "sha256": "2286ea6b7e89046d2b571ed7cdd7d006b4431d7bfa9d8bdd8f863b4bff0541d4"
+      "sha256": "4e9c1633b64b94b97f77905013233f1951472d08a2caffe1b6ba0aff00b401aa"
     },
-    "top/yukonga/miuix/kmp/miuix-blur/0.9.5-rc06.2/miuix-blur-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-blur/0.9.5-rc08.1/miuix-blur-0.9.5-rc08.1.pom": {
       "size": 772,
-      "sha256": "307e6b6d03d82ee2121c76e311af0d7446948e466ae7370da18a2e321c640b35"
+      "sha256": "15478017efbd6273f0b209269ae89e3dce92802f67b240a5e921ce194ec4eeef"
     },
-    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc06.2/miuix-blur-android-0.9.5-rc06.2-sources.jar": {
-      "size": 62771,
-      "sha256": "33c00f8ce2b2d72c84891dd9dc0a37d7dc2ecdf9897b4bb7e378c36f3ec83ed0"
+    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc08.1/miuix-blur-android-0.9.5-rc08.1-sources.jar": {
+      "size": 65986,
+      "sha256": "1237ad94af4e88f66f63175b3bb3fae6c2a329f541203774bf8c16d16e9ace43"
     },
-    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc06.2/miuix-blur-android-0.9.5-rc06.2.aar": {
-      "size": 202082,
-      "sha256": "201ef60408b103f4b837487b54f5896454d51b11fd6541d69b8e7471e1bd4931"
+    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc08.1/miuix-blur-android-0.9.5-rc08.1.aar": {
+      "size": 206031,
+      "sha256": "50f97757dd3683cbf31f1654e559a7a24e2c651fc6b7cb82f1a76bb56e0f57da"
     },
-    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc06.2/miuix-blur-android-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc08.1/miuix-blur-android-0.9.5-rc08.1.module": {
       "size": 3987,
-      "sha256": "1185b053c56f9ca8f5a5bfd1a31bf6699fdf519d4cfd4bdb9c7242485ac259ce"
+      "sha256": "6b3a11dcde85d40aa1b60c613e10bffc094f347d8cd86696392ec36118e34a3b"
     },
-    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc06.2/miuix-blur-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.5-rc08.1/miuix-blur-android-0.9.5-rc08.1.pom": {
       "size": 2230,
-      "sha256": "244026df3a1df5d30f971af06092b22ea30a4b1f06bd9a8af7f307982988c085"
+      "sha256": "07c23a8b8a2f64a04095eb4e7a915fcb46e54af7d4581f3e25374e718c1ea48d"
     },
-    "top/yukonga/miuix/kmp/miuix-core/0.9.5-rc06.2/miuix-core-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-core/0.9.5-rc08.1/miuix-core-0.9.5-rc08.1.module": {
       "size": 2122,
-      "sha256": "c2969a1895f42dd91279a207deb7e2c4b712a8da0492f04290208ff6a35dca99"
+      "sha256": "2f929a4b5d0d1175c7fe8caa9d8cfc35619d7214d7b28960e8a95a2d9488d8cc"
     },
-    "top/yukonga/miuix/kmp/miuix-core/0.9.5-rc06.2/miuix-core-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-core/0.9.5-rc08.1/miuix-core-0.9.5-rc08.1.pom": {
       "size": 772,
-      "sha256": "6ad5fa9424f5859d236d7434c11ba99e52598c56cf17270ff30ab89e07b08b61"
+      "sha256": "dcab5565cbdcf76fd5987f39f1367bf4401fb8c52353b9c72c0dade92f70287c"
     },
-    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc06.2/miuix-core-android-0.9.5-rc06.2-sources.jar": {
+    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc08.1/miuix-core-android-0.9.5-rc08.1-sources.jar": {
       "size": 4452,
       "sha256": "3e20eada7978a397a413e9eba08435bf8de35fb41aa8c83019b635acea75594f"
     },
-    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc06.2/miuix-core-android-0.9.5-rc06.2.aar": {
+    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc08.1/miuix-core-android-0.9.5-rc08.1.aar": {
       "size": 10020,
       "sha256": "ebd95a2cb132d3fe1dcda6d1acdcedade4973f0bc49d6b1020ead0bc5bfdc707"
     },
-    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc06.2/miuix-core-android-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc08.1/miuix-core-android-0.9.5-rc08.1.module": {
       "size": 3630,
-      "sha256": "45fcfd6f3efda007cae4197fe7ab9fd55f604552b6e45cc47129a0359b441a29"
+      "sha256": "e11c129a3f3af496aa7f075e94ec718f8e7fbaec18ff1d4df37dff1db9c24fbf"
     },
-    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc06.2/miuix-core-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-core-android/0.9.5-rc08.1/miuix-core-android-0.9.5-rc08.1.pom": {
       "size": 2022,
-      "sha256": "f35bae9e7000e8c223c4476d89b721f5b07233794ab1bd0dc5481aad53065388"
+      "sha256": "246cba61a7035d8cbd3c4583ffcba02fc9bd25083b7d3c9fa2c288484524d598"
     },
-    "top/yukonga/miuix/kmp/miuix-glass/0.9.5-rc06.2/miuix-glass-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-glass/0.9.5-rc08.1/miuix-glass-0.9.5-rc08.1.module": {
       "size": 2132,
-      "sha256": "0e49624d2eb2109cc12605c3930102c3e5070d17da7a070f161edca9fb4f4b5b"
+      "sha256": "adb0416ae8d3be1ab7d6e763108330e0c9fd60edb0a20eccdf4fddb7821067cb"
     },
-    "top/yukonga/miuix/kmp/miuix-glass/0.9.5-rc06.2/miuix-glass-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-glass/0.9.5-rc08.1/miuix-glass-0.9.5-rc08.1.pom": {
       "size": 774,
-      "sha256": "378fc977b5674965d607d888a0466c5e88fa32a57a220d33495380545f7048fd"
+      "sha256": "4169592276fc462aba5b438943c95d960331dda9381be3f1a200b587bb21f476"
     },
-    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc06.2/miuix-glass-android-0.9.5-rc06.2-sources.jar": {
-      "size": 129419,
-      "sha256": "a4f1c26a0b469459ccfa7fe5308f2920d81b0fa946ca4904c2c148a24a3c4995"
+    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc08.1/miuix-glass-android-0.9.5-rc08.1-sources.jar": {
+      "size": 144643,
+      "sha256": "b2f37a3f3956daf837385825a75776366f02bad7abeb82cbfaaf587da568d355"
     },
-    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc06.2/miuix-glass-android-0.9.5-rc06.2.aar": {
-      "size": 925352,
-      "sha256": "17104526eba8906f8a42cce91062faf267ba7a090b74c84be31e2dbd77355ed7"
+    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc08.1/miuix-glass-android-0.9.5-rc08.1.aar": {
+      "size": 1029060,
+      "sha256": "262eac875f009ee72b64fd4434389673c58504c36efdc141c340f07c895953b2"
     },
-    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc06.2/miuix-glass-android-0.9.5-rc06.2.module": {
-      "size": 5048,
-      "sha256": "e7162973079a58df77c793cdd88ef8f6623feb759e783ed90d5efdc6ae450bba"
+    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc08.1/miuix-glass-android-0.9.5-rc08.1.module": {
+      "size": 5050,
+      "sha256": "fc40bc5b6e88c89c86ee852095546b048fd570bd122e5cc8517e63b84e3a054d"
     },
-    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc06.2/miuix-glass-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-glass-android/0.9.5-rc08.1/miuix-glass-android-0.9.5-rc08.1.pom": {
       "size": 3046,
-      "sha256": "50cef7f3f9d58564efaa74e80f3934ebcccf78977b0131ec9dfbb2141ccc61a6"
+      "sha256": "2954fe9f83002b9ba447a4da3b0e7012c98c320bd96f3aad05b80261ae1e97d6"
     },
-    "top/yukonga/miuix/kmp/miuix-icons-symbol/0.9.5-rc06.2/miuix-icons-symbol-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-icons-symbol/0.9.5-rc08.1/miuix-icons-symbol-0.9.5-rc08.1.module": {
       "size": 2202,
-      "sha256": "5172d53724dfa4a134997c65f7c92e7e2a77205aeed6db2c8b0729f06e34c82e"
+      "sha256": "490b1886774b588ccbbcbad5a73096c76c699beb673b5bd4f9e06ec14196c405"
     },
-    "top/yukonga/miuix/kmp/miuix-icons-symbol/0.9.5-rc06.2/miuix-icons-symbol-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-icons-symbol/0.9.5-rc08.1/miuix-icons-symbol-0.9.5-rc08.1.pom": {
       "size": 788,
-      "sha256": "66d73df98a0ec3ec6a3d869c8dc3d64e31d50ea457bb7ad94217bca16023e6f3"
+      "sha256": "c0c4235735b66c3eca5bd0b557cb090352f3832300f0d1d6f51b8f0635161dd6"
     },
-    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc06.2/miuix-icons-symbol-android-0.9.5-rc06.2-sources.jar": {
-      "size": 658299,
-      "sha256": "7f3b611d63c881affed79d93c57e2adf5a6cc0691a1ef72897202bd62482d923"
+    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc08.1/miuix-icons-symbol-android-0.9.5-rc08.1-sources.jar": {
+      "size": 1028326,
+      "sha256": "336b8d51a8dee4eaed7576a45cdfa03cd4b6ce94ffd449e79b1f83b9362b9f0e"
     },
-    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc06.2/miuix-icons-symbol-android-0.9.5-rc06.2.aar": {
-      "size": 1067435,
-      "sha256": "c8c541387c581d4252db963ae149ddf0720de81d869affe2889143c05d9a8708"
+    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc08.1/miuix-icons-symbol-android-0.9.5-rc08.1.aar": {
+      "size": 1664061,
+      "sha256": "fbebe6762faf5abca5928f083036570a11e76f6e840feca61fea8c484c47cdf0"
     },
-    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc06.2/miuix-icons-symbol-android-0.9.5-rc06.2.module": {
-      "size": 4054,
-      "sha256": "063642985121ba0439f87891db061c38abd71007df94c2a3e5f22c0ac7a2290f"
+    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc08.1/miuix-icons-symbol-android-0.9.5-rc08.1.module": {
+      "size": 4055,
+      "sha256": "9b86d3a940c4798a9ba55b67b6616dc86a81116c3906517ed977988b2a6598ee"
     },
-    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc06.2/miuix-icons-symbol-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-icons-symbol-android/0.9.5-rc08.1/miuix-icons-symbol-android-0.9.5-rc08.1.pom": {
       "size": 2260,
-      "sha256": "edf7ccb43e58357687fa50b21425461865c3f15dd100d54b44ef43a3b6c47e3f"
+      "sha256": "aabe45289d881b1ba24ac8eae4c89c6e90d32b9c9f6012322aca185c043d2d46"
     },
-    "top/yukonga/miuix/kmp/miuix-material/0.9.5-rc06.2/miuix-material-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-material/0.9.5-rc08.1/miuix-material-0.9.5-rc08.1.module": {
       "size": 2162,
-      "sha256": "0a4d4ff30033bbf1ed07669ebd996c5e4cdbcf6c315c340fc4cdefa39b1852da"
+      "sha256": "4c9bfbac37cb97cb8615547e81613f516d2ebe6e93e051ef0398766436c9f7b1"
     },
-    "top/yukonga/miuix/kmp/miuix-material/0.9.5-rc06.2/miuix-material-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-material/0.9.5-rc08.1/miuix-material-0.9.5-rc08.1.pom": {
       "size": 780,
-      "sha256": "d9ca3ea3cacbf3931ec5b4ab8c7e92600e87e2e592b09cf3fbd5e07632881875"
+      "sha256": "18c5ea9b0f5bc8e477e3f75874c404e6478c59b544034e66bfb6fc55930b8674"
     },
-    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc06.2/miuix-material-android-0.9.5-rc06.2-sources.jar": {
-      "size": 44031,
-      "sha256": "9fef0bb80cc87973fcc53a1994bfd214cfa6b08edc0c093b334cb7986d8b949d"
+    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc08.1/miuix-material-android-0.9.5-rc08.1-sources.jar": {
+      "size": 56151,
+      "sha256": "a9b1d408f54f17c4fa727ee435181c70f6a2eaa841748b9d7d92b952d06a79b1"
     },
-    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc06.2/miuix-material-android-0.9.5-rc06.2.aar": {
-      "size": 161777,
-      "sha256": "74a92a577d63e3cf8ba3c12a699edab46dce27fab7987a1dc0a32130c7078353"
+    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc08.1/miuix-material-android-0.9.5-rc08.1.aar": {
+      "size": 219009,
+      "sha256": "a03d17092212bca27f1a4c9eeadd6eb26f031a054366c271b61bea3e2ae72079"
     },
-    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc06.2/miuix-material-android-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc08.1/miuix-material-android-0.9.5-rc08.1.module": {
       "size": 4039,
-      "sha256": "7609471e5104979038d495da4db0f3338649319f1701d3fc53e46b067c742742"
+      "sha256": "39e8623b44c6d7f5b35febb8b379707ef18f99177cf0de997d9f6577b0798ca3"
     },
-    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc06.2/miuix-material-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-material-android/0.9.5-rc08.1/miuix-material-android-0.9.5-rc08.1.pom": {
       "size": 2257,
-      "sha256": "620fb24a1043fe6ba0ba01e138b3613a363461b26f3db71ec5849b3600b5c0db"
+      "sha256": "9051c57837fa277d17671ac6033871d5f0814df9aa6c8828164ab34dc9a1dd6f"
     },
-    "top/yukonga/miuix/kmp/miuix-nav/0.9.5-rc06.2/miuix-nav-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-nav/0.9.5-rc08.1/miuix-nav-0.9.5-rc08.1.module": {
       "size": 2112,
-      "sha256": "5c048227884b1cd616d15c8cf571e3354e8b79e98a5dde9745a47d6e91b0f9e1"
+      "sha256": "85c7855dfe04ecc2fd56df5d9f0d7929ed1b49626b1a02d119405e7804983a9e"
     },
-    "top/yukonga/miuix/kmp/miuix-nav/0.9.5-rc06.2/miuix-nav-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-nav/0.9.5-rc08.1/miuix-nav-0.9.5-rc08.1.pom": {
       "size": 770,
-      "sha256": "1eb26167a7fb23a2663b3483eebc9764c4929d6d87c3dffaf1d887a7d82c5ed9"
+      "sha256": "c1d6ab57a5521f4a3e74ad2942280cd59c63fcac949070516af97692267c5f68"
     },
-    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc06.2/miuix-nav-android-0.9.5-rc06.2-sources.jar": {
-      "size": 110439,
-      "sha256": "fc6c1e3184c857d37bc67e7067b19c2addeca3188db3213b7bad5795733a8f79"
+    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc08.1/miuix-nav-android-0.9.5-rc08.1-sources.jar": {
+      "size": 111212,
+      "sha256": "87dff69159977ad8adc04691b136c12f8a82fc11a1f27b3a016e9dcc4bf2cf3a"
     },
-    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc06.2/miuix-nav-android-0.9.5-rc06.2.aar": {
-      "size": 419697,
-      "sha256": "da419e6c4f0177c08d3bbc423860df601ccc4c599c4f33309d51d1ef7f2c3746"
+    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc08.1/miuix-nav-android-0.9.5-rc08.1.aar": {
+      "size": 421469,
+      "sha256": "cf95ce15c8e7dbf78a2fc3f2b618a2ca9d3a5baef45729361ab68a6c0850309f"
     },
-    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc06.2/miuix-nav-android-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc08.1/miuix-nav-android-0.9.5-rc08.1.module": {
       "size": 5112,
-      "sha256": "1c0171a54671f1ffe9e7be5c303e6bd19d3a6ea4b3199f3a7e46197e2f13f8c0"
+      "sha256": "7a7b1ec2021d7d7ebed9ffb6af6e7f0a9ec3b5699aa3aa932b75491637d33e4a"
     },
-    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc06.2/miuix-nav-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-nav-android/0.9.5-rc08.1/miuix-nav-android-0.9.5-rc08.1.pom": {
       "size": 3726,
-      "sha256": "4e8e6b22c6c3f6c5e2d42b98363d39eadf664ff9a0f0c02377d2dc27f5fec37d"
+      "sha256": "81076eb67e8c8cb124178db010d853daee209cffd13aadfcab7cbdeeccceebc5"
     },
-    "top/yukonga/miuix/kmp/miuix-preference/0.9.5-rc06.2/miuix-preference-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-preference/0.9.5-rc08.1/miuix-preference-0.9.5-rc08.1.module": {
       "size": 2182,
-      "sha256": "43b7690c090870ac1743747d9ecafdbe1092dddd1b37bdee43e677f75e8ad457"
+      "sha256": "9ea51f3943eaa998be8fbb69649e145ebfc4e675b423fdb0454e8740d32a4926"
     },
-    "top/yukonga/miuix/kmp/miuix-preference/0.9.5-rc06.2/miuix-preference-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-preference/0.9.5-rc08.1/miuix-preference-0.9.5-rc08.1.pom": {
       "size": 784,
-      "sha256": "0b586a6fdc450fdc90e127dbd5dde540a19521605778c27eaf074c7f190233a2"
+      "sha256": "f65805b55c60b8e25c60bba428a1f3708d5165bc1819016f2f0ec3c97a281190"
     },
-    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc06.2/miuix-preference-android-0.9.5-rc06.2-sources.jar": {
-      "size": 37411,
-      "sha256": "06029186cb8b5304948ef62c281469d680a251793346812f8315b8ffdd0dcad1"
+    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc08.1/miuix-preference-android-0.9.5-rc08.1-sources.jar": {
+      "size": 39974,
+      "sha256": "a3dbf340f95fe95cc1b5dada3449088dd482e70e386e48c37ae38fc087550cdf"
     },
-    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc06.2/miuix-preference-android-0.9.5-rc06.2.aar": {
-      "size": 258595,
-      "sha256": "89d774632af5a5847be761d2cd71650d6b5864288d8372987a2271a91aec56c9"
+    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc08.1/miuix-preference-android-0.9.5-rc08.1.aar": {
+      "size": 278768,
+      "sha256": "11a651ef7a443dd085f5a2c1eb6f4d11ec96926073fa80d1c941013ad96f3d60"
     },
-    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc06.2/miuix-preference-android-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc08.1/miuix-preference-android-0.9.5-rc08.1.module": {
       "size": 4388,
-      "sha256": "1f153f0a15b939e96a3ecd87bdac46bbb3acdbe901592286d29d1f035a07370b"
+      "sha256": "4f5077ef5a0ffbb47071672a11e311f7fda55277e8eb0dd84e9090f303d0718d"
     },
-    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc06.2/miuix-preference-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-preference-android/0.9.5-rc08.1/miuix-preference-android-0.9.5-rc08.1.pom": {
       "size": 2445,
-      "sha256": "fa06d5f36263a32e14b091f135f8743087aa017da0c2b334c5b0ea57bbe8f868"
+      "sha256": "09f96f3cbe193cebc8655d2b5d381f3b5d2a7509dcbc82983cb2a6f24bf1e977"
     },
-    "top/yukonga/miuix/kmp/miuix-squircle/0.9.5-rc06.2/miuix-squircle-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-squircle/0.9.5-rc08.1/miuix-squircle-0.9.5-rc08.1.module": {
       "size": 2162,
-      "sha256": "8ad6d8486c722560b39d159aac015a9918a9e672b4636149217a799379a17621"
+      "sha256": "14ea2b89414f98f5295f99c52e87e2560146e842905d57fbe2fca2e4520b235e"
     },
-    "top/yukonga/miuix/kmp/miuix-squircle/0.9.5-rc06.2/miuix-squircle-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-squircle/0.9.5-rc08.1/miuix-squircle-0.9.5-rc08.1.pom": {
       "size": 780,
-      "sha256": "44f2599414d955666350b2c251e070d0d00c3c18afa7564323ca77ed7591fd83"
+      "sha256": "dbfe291e155f998dc75319cc340763e08856fc638870d0e22b931454e196cd8c"
     },
-    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc06.2/miuix-squircle-android-0.9.5-rc06.2-sources.jar": {
-      "size": 42314,
-      "sha256": "1429c500bee7c1ba44ac81d68568129b374aecf8a9a72f6175709d9a8c8fefe8"
+    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc08.1/miuix-squircle-android-0.9.5-rc08.1-sources.jar": {
+      "size": 15510,
+      "sha256": "8d7e6b9ea1a46cdfa6e8dae1ef7f10aa9010fe6be8015a4e58aee7a8af058530"
     },
-    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc06.2/miuix-squircle-android-0.9.5-rc06.2.aar": {
-      "size": 91162,
-      "sha256": "e61002bf36640d579ab41fadbc8e2b18a6a9a032ca97b0fa3a8c752222edef50"
+    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc08.1/miuix-squircle-android-0.9.5-rc08.1.aar": {
+      "size": 71180,
+      "sha256": "c4e634a23b42cc239e046251fe7e37d93622ee7c4e1afd463c57cd1ec352ed19"
     },
-    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc06.2/miuix-squircle-android-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc08.1/miuix-squircle-android-0.9.5-rc08.1.module": {
       "size": 4021,
-      "sha256": "87e9ff0d797a2a4048f38e6c60812237bd7b0b544ea2d7d9e2c224b5c2eb550b"
+      "sha256": "08103128e2f5a31cd44cc3415790f94eec0d1e2d40c235d7ac3f514f76bca0b7"
     },
-    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc06.2/miuix-squircle-android-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-squircle-android/0.9.5-rc08.1/miuix-squircle-android-0.9.5-rc08.1.pom": {
       "size": 2242,
-      "sha256": "47f0ce847cab0cce393519c0bd5adf539cd807964559baa6606ca4f0258e017f"
+      "sha256": "ac909e6418bc01fe0345a4546e68f389465fef6ded0bd3635a3ee5135dd349e6"
     },
-    "top/yukonga/miuix/kmp/miuix-ui/0.9.5-rc06.2/miuix-ui-0.9.5-rc06.2.module": {
+    "top/yukonga/miuix/kmp/miuix-ui/0.9.5-rc08.1/miuix-ui-0.9.5-rc08.1.module": {
       "size": 2102,
-      "sha256": "5c36d34344db5e5b8e703673aa187443efe657dc0695c01b7b09c72a13283aa8"
+      "sha256": "1a568885640e07cabf2da8f28789caac6aa9fc65aa1c89ef3e83a5ca1cfbbab9"
     },
-    "top/yukonga/miuix/kmp/miuix-ui/0.9.5-rc06.2/miuix-ui-0.9.5-rc06.2.pom": {
+    "top/yukonga/miuix/kmp/miuix-ui/0.9.5-rc08.1/miuix-ui-0.9.5-rc08.1.pom": {
       "size": 768,
-      "sha256": "2a066662240eba7672165b2814dd2b2ee3f895eeb06e25643e6825ed568410cd"
+      "sha256": "5928d8f457d891101cd133ddaabc381885aed3dc1dde0bb26f55738864378a10"
     },
-    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc06.2/miuix-ui-android-0.9.5-rc06.2-sources.jar": {
-      "size": 282351,
-      "sha256": "c878968920e9b0041ce3fd04f6e8fcd92f9fe8e655c45373207e09e9592d3de6"
+    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc08.1/miuix-ui-android-0.9.5-rc08.1-sources.jar": {
+      "size": 294162,
+      "sha256": "186efb0b901f3d0525b59289b76bd434320470b6bb25705501d5ca0ca93e50c6"
     },
-    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc06.2/miuix-ui-android-0.9.5-rc06.2.aar": {
-      "size": 2248752,
-      "sha256": "4a34fd234ef333d312cce46f862a719af40c30c87fddee6dc036d22ad49161d6"
+    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc08.1/miuix-ui-android-0.9.5-rc08.1.aar": {
+      "size": 2306869,
+      "sha256": "2c2a8b99bd14bab65c07233be84ae028688bd64b70bbdc7bc6dfed3fb3997c7d"
     },
-    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc06.2/miuix-ui-android-0.9.5-rc06.2.module": {
-      "size": 5229,
-      "sha256": "b4bd85cc79b3bf66d4136658ebc3a0554d1154d0a403dfdd1d2ad3a6254d4d31"
+    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc08.1/miuix-ui-android-0.9.5-rc08.1.module": {
+      "size": 5035,
+      "sha256": "330fd53594bdd84fc2c6cd2c8ea62144199a3f98c890b8d3452dd54c5c84290b"
     },
-    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc06.2/miuix-ui-android-0.9.5-rc06.2.pom": {
-      "size": 3271,
-      "sha256": "e0734142b50956a6a02a1049064e603617183507dfc7c0abdc8c9c41c1827716"
+    "top/yukonga/miuix/kmp/miuix-ui-android/0.9.5-rc08.1/miuix-ui-android-0.9.5-rc08.1.pom": {
+      "size": 3051,
+      "sha256": "78f40e4aaf0415b43ad4d40ddbe8cc1a391374f46620a3a5391bc035adf40c90"
     }
   }
 }

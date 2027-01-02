@@ -2,15 +2,15 @@
 
 HyperKit provides reusable dialogs, sheets, top bars, motion and layout tests for
 Android apps built with Jetpack Compose and [Miuix](https://github.com/compose-miuix-ui/miuix).
-The bundled stable release is 2.2.0. This checkout evaluates 2.3.0-rc.1
-with Miuix 0.9.5-rc06 and Compose 1.13.0. Read the [component review](COMPONENTS.md)
+The bundled stable release is 2.4.0 with patched Miuix 0.9.5-rc08.1
+(based on upstream v0.9.5-rc08) and Compose 1.13.0. Read the [component review](COMPONENTS.md)
 before choosing a component. Existing apps can keep their current versions.
 
 ## Add HyperKit to an app
 
 For a standard Android Compose app with a single `app` module and Kotlin Gradle
 scripts, preview the changes and then apply them from a stable release checkout.
-Published Miuix Blur 0.9.5-rc06 requires Android 13 (API 33) or newer.
+Published Miuix Blur 0.9.5-rc08 requires Android 13 (API 33) or newer.
 
 ```sh
 python3 scripts/sync.py /path/to/android-app --screens
@@ -30,10 +30,10 @@ An example with all the optional libraries follows.
 
 ```kotlin
 dependencies {
-    implementation("dev.hyperkit:hyperos-ui-core:2.2.0")
-    implementation("dev.hyperkit:hyperos-ui-screens:2.2.0")
-    implementation("dev.hyperkit:hyperos-ui-mod:2.2.0")
-    androidTestImplementation("dev.hyperkit:hyperos-ui-test:2.2.0")
+    implementation("dev.hyperkit:hyperos-ui-core:2.4.0")
+    implementation("dev.hyperkit:hyperos-ui-screens:2.4.0")
+    implementation("dev.hyperkit:hyperos-ui-mod:2.4.0")
+    androidTestImplementation("dev.hyperkit:hyperos-ui-test:2.4.0")
 }
 ```
 
