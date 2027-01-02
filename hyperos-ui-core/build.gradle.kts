@@ -27,7 +27,7 @@ android {
     }
 }
 
-val miuixVersion = "0.9.5-rc06.1"
+val miuixVersion = "0.9.5-rc06.2"
 
 dependencies {
     api(project(":hyperos-ui-motion"))

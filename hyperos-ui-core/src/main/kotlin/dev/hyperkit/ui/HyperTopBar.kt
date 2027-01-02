@@ -1,15 +1,25 @@
 package dev.hyperkit.ui
 
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateTo
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +28,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -31,6 +43,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Share
 import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
+import kotlin.math.abs
 
 /** Page-owned backdrop sampled by glass bars, dialogs, and sheets. */
 val LocalHyperBackdrop = compositionLocalOf<LayerBackdrop?> { null }
@@ -99,27 +112,12 @@ fun HyperTopBar(
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    // Direct scroll, restored position and accessibility jumps skip nested scroll.
-    // Miuix uses collapsedFraction for the large title AND the progressive blur.
-    LaunchedEffect(listState, scrollBehavior, wide, title.isNotBlank()) {
-        val bar = scrollBehavior.state
-        snapshotFlow {
-            val distance = when {
-                !listState.canScrollBackward -> 0
-                listState.firstVisibleItemIndex == 0 -> listState.firstVisibleItemScrollOffset
-                else -> (listState.scrollIndicatorState?.scrollOffset ?: listState.firstVisibleItemScrollOffset).coerceAtLeast(1)
-            }
-            distance to bar.heightOffsetLimit
-        }.collect { (distance, limit) ->
-            if (!wide && title.isNotBlank() && !scrollBehavior.isPinned && limit < 0f && limit != -Float.MAX_VALUE) {
-                if (distance > 0) bar.heightOffset = limit
-                // A gesture consumes its own return delta. Only reset an outstanding
-                // offset here, preserving a gesture that just collapsed a short page.
-                else if (bar.contentOffset < -1f) bar.heightOffset = 0f
-            }
-            bar.contentOffset = -distance.toFloat()
-        }
-    }
+    SyncHyperTopBarScroll(
+        listState = listState,
+        scrollBehavior = scrollBehavior,
+        expandable = !wide && title.isNotBlank(),
+        collapseOnDirectScroll = false,
+    )
     HyperTopBar(
         title = title,
         scrollBehavior = scrollBehavior,
@@ -134,6 +132,276 @@ fun HyperTopBar(
         actions = actions,
     )
 }
+
+@Composable
+fun HyperTopBar(
+    title: String,
+    gridState: LazyGridState,
+    scrollBehavior: ScrollBehavior,
+    modifier: Modifier = Modifier,
+    wide: Boolean = false,
+    backdrop: LayerBackdrop? = LocalHyperBackdrop.current,
+    back: (() -> Unit)? = null,
+    backContentDescription: String = "Back",
+    compactTitle: String? = null,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    SyncHyperTopBarScroll(
+        gridState = gridState,
+        scrollBehavior = scrollBehavior,
+        expandable = !wide && title.isNotBlank(),
+        collapseOnDirectScroll = false,
+    )
+    HyperTopBar(
+        title = title,
+        scrollBehavior = scrollBehavior,
+        isContentScrolled = gridState.canScrollBackward,
+        modifier = modifier,
+        wide = wide,
+        backdrop = backdrop,
+        back = back,
+        backContentDescription = backContentDescription,
+        compactTitle = compactTitle,
+        navigationIcon = navigationIcon,
+        actions = actions,
+    )
+}
+
+@Composable
+fun HyperTopBar(
+    title: String,
+    scrollState: ScrollState,
+    scrollBehavior: ScrollBehavior,
+    modifier: Modifier = Modifier,
+    wide: Boolean = false,
+    backdrop: LayerBackdrop? = LocalHyperBackdrop.current,
+    back: (() -> Unit)? = null,
+    backContentDescription: String = "Back",
+    compactTitle: String? = null,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    SyncHyperTopBarScroll(
+        scrollState = scrollState,
+        scrollBehavior = scrollBehavior,
+        expandable = !wide && title.isNotBlank(),
+        collapseOnDirectScroll = false,
+    )
+    HyperTopBar(
+        title = title,
+        scrollBehavior = scrollBehavior,
+        isContentScrolled = scrollState.canScrollBackward,
+        modifier = modifier,
+        wide = wide,
+        backdrop = backdrop,
+        back = back,
+        backContentDescription = backContentDescription,
+        compactTitle = compactTitle,
+        navigationIcon = navigationIcon,
+        actions = actions,
+    )
+}
+
+@Composable
+fun SyncHyperTopBarScroll(
+    listState: LazyListState,
+    scrollBehavior: ScrollBehavior,
+    expandable: Boolean = true,
+    collapseOnDirectScroll: Boolean = true,
+) {
+    SyncHyperTopBarScroll(
+        scrollBehavior = scrollBehavior,
+        canScrollBackward = { listState.canScrollBackward },
+        scrollDistancePx = {
+            when {
+                !listState.canScrollBackward -> 0f
+                listState.firstVisibleItemIndex == 0 -> listState.firstVisibleItemScrollOffset.toFloat()
+                else -> (listState.scrollIndicatorState?.scrollOffset ?: listState.firstVisibleItemScrollOffset)
+                    .coerceAtLeast(1)
+                    .toFloat()
+            }
+        },
+        isScrollInProgress = { listState.isScrollInProgress },
+        interactionSource = listState.interactionSource,
+        expandable = expandable,
+        collapseOnDirectScroll = collapseOnDirectScroll,
+    )
+}
+
+@Composable
+fun SyncHyperTopBarScroll(
+    gridState: LazyGridState,
+    scrollBehavior: ScrollBehavior,
+    expandable: Boolean = true,
+    collapseOnDirectScroll: Boolean = true,
+) {
+    SyncHyperTopBarScroll(
+        scrollBehavior = scrollBehavior,
+        canScrollBackward = { gridState.canScrollBackward },
+        scrollDistancePx = {
+            when {
+                !gridState.canScrollBackward -> 0f
+                gridState.firstVisibleItemIndex == 0 -> gridState.firstVisibleItemScrollOffset.toFloat()
+                else -> (gridState.scrollIndicatorState?.scrollOffset ?: gridState.firstVisibleItemScrollOffset)
+                    .coerceAtLeast(1)
+                    .toFloat()
+            }
+        },
+        isScrollInProgress = { gridState.isScrollInProgress },
+        interactionSource = gridState.interactionSource,
+        expandable = expandable,
+        collapseOnDirectScroll = collapseOnDirectScroll,
+    )
+}
+
+@Composable
+fun SyncHyperTopBarScroll(
+    scrollState: ScrollState,
+    scrollBehavior: ScrollBehavior,
+    expandable: Boolean = true,
+    collapseOnDirectScroll: Boolean = true,
+) {
+    SyncHyperTopBarScroll(
+        scrollBehavior = scrollBehavior,
+        canScrollBackward = { scrollState.canScrollBackward },
+        scrollDistancePx = { scrollState.value.toFloat() },
+        isScrollInProgress = { scrollState.isScrollInProgress },
+        interactionSource = scrollState.interactionSource,
+        expandable = expandable,
+        collapseOnDirectScroll = collapseOnDirectScroll,
+    )
+}
+
+/**
+ * Synchronizes [scrollBehavior] with direct programmatic scroll jumps, restored positions,
+ * and programmatic returns to the top without fighting finger drags, flings, or short pages
+ * collapsed intentionally by hand.
+ *
+ * When paired with `GlassTopAppBar` (or [HyperTopBar]), pass `collapseOnDirectScroll = false`
+ * so `GlassTopAppBar` remains the single owner of animated collapse while this helper keeps
+ * `contentOffset` accurate and expands the bar on programmatic returns to offset 0.
+ */
+@Composable
+fun SyncHyperTopBarScroll(
+    scrollBehavior: ScrollBehavior,
+    canScrollBackward: () -> Boolean,
+    scrollDistancePx: () -> Float,
+    isScrollInProgress: () -> Boolean,
+    interactionSource: InteractionSource? = null,
+    expandable: Boolean = true,
+    collapseOnDirectScroll: Boolean = true,
+) {
+    val currentCanScrollBackward by rememberUpdatedState(canScrollBackward)
+    val currentScrollDistancePx by rememberUpdatedState(scrollDistancePx)
+    val currentIsScrollInProgress by rememberUpdatedState(isScrollInProgress)
+    LaunchedEffect(scrollBehavior, expandable, collapseOnDirectScroll, interactionSource) {
+        val bar = scrollBehavior.state
+        var initialized = false
+        var previousScrolled = false
+        var activeDrags = 0
+        var sawDragInScroll = false
+        var animTarget = Float.NaN
+        var animJob: Job? = null
+
+        if (interactionSource != null) {
+            launch {
+                interactionSource.interactions.collect { interaction ->
+                    when (interaction) {
+                        is DragInteraction.Start -> {
+                            activeDrags++
+                            sawDragInScroll = true
+                            animJob?.cancel()
+                            animTarget = Float.NaN
+                        }
+                        is DragInteraction.Stop, is DragInteraction.Cancel -> {
+                            activeDrags = (activeDrags - 1).coerceAtLeast(0)
+                        }
+                    }
+                }
+            }
+        }
+
+        fun animateHeightOffset(target: Float) {
+            if (animJob?.isActive == true && abs(animTarget - target) < 0.5f) return
+            if (abs(bar.heightOffset - target) <= 0.5f) {
+                animJob?.cancel()
+                animTarget = Float.NaN
+                bar.heightOffset = target
+                return
+            }
+            animTarget = target
+            animJob?.cancel()
+            animJob = launch {
+                var lastWritten = bar.heightOffset
+                try {
+                    AnimationState(initialValue = lastWritten).animateTo(
+                        targetValue = target,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                    ) {
+                        if (abs(bar.heightOffset - lastWritten) > 0.5f) {
+                            cancelAnimation()
+                            return@animateTo
+                        }
+                        bar.heightOffset = value
+                        lastWritten = bar.heightOffset
+                    }
+                } finally {
+                    if (abs(animTarget - target) < 0.5f) animTarget = Float.NaN
+                }
+            }
+        }
+
+        snapshotFlow {
+            val scrolled = currentCanScrollBackward()
+            val distance = if (scrolled) currentScrollDistancePx().coerceAtLeast(1f) else 0f
+            TopBarScrollSyncSnapshot(
+                scrolled = scrolled,
+                distance = distance,
+                scrolling = currentIsScrollInProgress(),
+                limit = bar.heightOffsetLimit,
+            )
+        }.collect { snap ->
+            val dragged = activeDrags > 0
+            if (dragged) {
+                sawDragInScroll = true
+            }
+            val canCollapse = expandable && !scrollBehavior.isPinned &&
+                snap.limit < 0f && snap.limit != -Float.MAX_VALUE
+            if (canCollapse) {
+                if (snap.scrolled) {
+                    if (collapseOnDirectScroll && bar.heightOffset > snap.limit + 0.5f) {
+                        if (!initialized) {
+                            animJob?.cancel()
+                            animTarget = Float.NaN
+                            bar.heightOffset = snap.limit
+                        } else if (!dragged) {
+                            animateHeightOffset(snap.limit)
+                        }
+                    }
+                } else if (previousScrolled && !sawDragInScroll && bar.heightOffset < -0.5f) {
+                    animateHeightOffset(0f)
+                }
+                initialized = true
+            }
+            bar.contentOffset = -snap.distance
+            previousScrolled = snap.scrolled
+            if (!snap.scrolling && !dragged) {
+                sawDragInScroll = false
+            }
+        }
+    }
+}
+
+private data class TopBarScrollSyncSnapshot(
+    val scrolled: Boolean,
+    val distance: Float,
+    val scrolling: Boolean,
+    val limit: Float,
+)
 
 /**
  * Scroll a list by [distance] pixels, folding an expanded header into the same

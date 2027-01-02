@@ -1,7 +1,7 @@
-# Component review for 2.3.0
+# Component review for 2.3.1
 
-This stable release bundles `dev.hyperkit:hyperos-ui-*:2.3.0` together with
-the consolidated patched Android build of Miuix (`top.yukonga.miuix.kmp:*:0.9.5-rc06.1`).
+This stable release bundles `dev.hyperkit:hyperos-ui-*:2.3.1` together with
+the consolidated patched Android build of Miuix (`top.yukonga.miuix.kmp:*:0.9.5-rc06.2`).
 This report covers the supported Kotlin surface, excluding implementation details
 under vendor.
 
@@ -31,7 +31,7 @@ comparison remains open until tested interactively on the Redmi K90.
 | HyperTextInputDialog, rememberHyperDialogFocusRequester | Experimental | Mirrors the separation of visual eligibility and submission in InputDialog. Test validation, double submission, cancellation and interrupted reopen. Check frame spacing with real keyboards and hardware Back before replacing an app editor. |
 | HyperSheetLayout, HyperBottomSheet, HyperItemBottomSheet, safeSheetHeaderTitle | Stable | The sheet owns its scroll in the simple case; custom headers use an explicit scroll slot. Verified on Redmi K90 in HyperLPA release (`0.1.9`) with patched Miuix `0.9.5-rc06.1`. |
 | HyperSearchOverlay, HyperSettingsSearch, HyperSetting, searchSettings, rememberHyperSettingHighlight, hyperSettingHighlight | Experimental | Miuix search overlay with insets, multi-term search and destination highlighting. Check localized matching and navigation to a result across screens. |
-| HyperTopBar, animateHyperScrollBy, LocalHyperBackdrop, HyperTopBarIconButton, HyperBackButton, HyperSearchButton, HyperInfoButton, HyperShareButton | Stable | Scroll-aware title and page-only capture. Verified on Redmi K90 in HyperLPA release (`0.1.9`) with patched Miuix `0.9.5-rc06.1`. |
+| HyperTopBar, SyncHyperTopBarScroll, animateHyperScrollBy, LocalHyperBackdrop, HyperTopBarIconButton, HyperBackButton, HyperSearchButton, HyperInfoButton, HyperShareButton | Stable | Scroll-aware title and page-only capture, with automatic animated collapse on direct programmatic scrolls in patched Miuix `0.9.5-rc06.2` and drag-aware return-to-top sync across `LazyListState`, `LazyGridState`, and `ScrollState`. Verified on Redmi K90 in HyperLPA release (`0.1.9`) and Android emulator tests. |
 | HyperAboutScreen | Experimental | Animated Miuix OS3 shader backdrop with 60 FPS cap, frosted texture-blur title, staggered icon/title/version collapse, animated top-bar title at 45% scroll, overscroll bounce and GlassCard links. Needs physical-device scroll comparison at matching offsets with Blur on and off. |
 | HyperTheme, HyperMode, HyperAccent, HyperAppearance, HyperAppearanceStore, HyperAppearanceScreen, HyperAppearanceLabels | Experimental | Miuix palette, blur and scale controls with an optional app store. Test serialization, invalid values and scale changes. Check activity recreation, system palette changes, large fonts and dropdown backdrops. |
 | HyperOnboarding, HyperSetupStep, HyperSetupStyle, HyperOnboardingHost | Experimental | Real Miuix `NavDisplay` + `NavTransitions.expansion` bound to the Welcome circular button via `navTransitionSource`, system corner clipping, Predictive Back, 270 ms zoom/blur step transitions, overscroll and retained home handoff. Check interrupted Predictive Back, short heights, reduced motion and first-run timing on a physical device. Consent and persistence belong to the app. |

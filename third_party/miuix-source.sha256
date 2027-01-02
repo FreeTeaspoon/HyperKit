@@ -19,9 +19,10 @@ cd093adff4a98ed3e34deb6b5885324bde29560fc7b4aebdc523ccf8880c0458  miuix-glass/sr
 ea5fe91bbe54303fec51eaad3806c62131b5f9a0815530374059b9fffe0b1626  miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopup.kt
 a4cbd822cad4a78a8749e8066b444ac7b85b6933ca66ce481e699970125ee9d3  miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopupSurface.kt
 5f244c809dce65fa3517dcc006dfb3ba12c24e05959241ecf509302415a7fad5  miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTabRow.kt
-c9c492deb992ed3d652e09381cb1569f3706744ad1b9c1e0e28cbc38606e68c7  miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBar.kt
+7bb045e5ebef93ebf24f7265d7e1fee284ebdb85e22e395aae880354ec36dc15  miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBar.kt
 7ff207eb336b8d7eab7b103ed3ce81d31b706ba47ac2771948864c176bf7542d  miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassTransformPopup.kt
 08582353da35bd767cd99488a81bc66c1e0ccb17ec419e7ae662251d107a88c5  miuix-glass/src/commonTest/kotlin/top/yukonga/miuix/kmp/glass/GlassNavigationDragTest.kt
+fc5d2c696763c98459b10217af5efccb0d6cab379799b752d68ca3a2bb6503ae  miuix-glass/src/desktopTest/kotlin/top/yukonga/miuix/kmp/glass/GlassTopAppBarStateTest.kt
 e3cf5c2c930d9ffb1b9f9e68346c884909b6df5d6d3c9a252ed389c6366ccec6  miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/core/NavDisplay.kt
 3ac716a119a5019fd8c72f1be8a31b487bd7b964e1b2e8e92d2662080a5cef14  miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/gesture/NavSwipeDismiss.kt
 84d3dd13aa3de3a80544921776a032923a35922427d15af8342fcc18ac28ce3f  miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/gesture/PredictiveBackHandler.kt

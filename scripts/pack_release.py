@@ -9,8 +9,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 MIUIX_DIR = ROOT / "third_party" / "miuix"
-VERSION = "2.3.0"
-MIUIX_VERSION = "0.9.5-rc06.1"
+VERSION = "2.3.1"
+MIUIX_VERSION = "0.9.5-rc06.2"
 RELEASE_DIR = ROOT / ("build/preview" if "-" in VERSION else "artifacts/release")
 MAVEN_DIR = RELEASE_DIR / "maven"
 MODULES = [
@@ -170,8 +170,11 @@ def main() -> int:
     for module in MIUIX_MODULES:
         write_miuix_root_redirect(MAVEN_DIR, module, MIUIX_VERSION)
 
-    # 2. Run Miuix navigation regression tests (interrupted scrim + held swipe conflict)
-    run_gradle(MIUIX_DIR, [":miuix-nav:desktopTest"])
+    # 2. Run Miuix navigation and GlassTopAppBar regression tests
+    run_gradle(
+        MIUIX_DIR,
+        [":miuix-glass:desktopTest", "--tests", "top.yukonga.miuix.kmp.glass.GlassTopAppBar*", ":miuix-nav:desktopTest"],
+    )
 
     # 3. Run HyperKit tests and publish HyperKit artifacts
     hk_tasks = [
